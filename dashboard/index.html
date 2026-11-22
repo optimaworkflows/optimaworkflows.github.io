@@ -112,7 +112,7 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
       </div>
 
       <div class="card" style="border-top: 3px solid var(--green);">
-        <h3 style="color:#fff; margin-bottom: 10px; font-size: 16px;">🔒 The 13-Factor Verdict</h3>
+        <h3 style="color:#fff; margin-bottom: 10px; font-size: 16px;">🔒 The 14-Factor Verdict</h3>
         <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
           The free preview checks the weather. The full report analyzes labor availability, code rigidity, and claim economics to give you a final deployment decision.
         </p>
@@ -181,7 +181,7 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
       <div class="form-row" style="margin-top:8px;">
         <div class="form-group"><label>ZIP</label><input id="adm-health-zip" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
       </div>
-      <button class="btn btn-blue" onclick="adminSourceHealth()">🩺 Check All 13 factos</button>
+      <button class="btn btn-blue" onclick="adminSourceHealth()">🩺 Check All 14 factors</button>
       <div id="adm-health-result" style="margin-top:12px;"></div>
     </div>
 
@@ -374,12 +374,38 @@ function renderPreview(data) {
           🔓 Unlock Full 13-Factor Report to Monitor This Zone
         </button>
       </div>`;
-  } else {
+    } else {
     // Existing Code for when there IS a storm
     unlockBtn = data.purchase_ready
       ? `<button class="btn" onclick="checkPreflight()">🔓 ${esc(unlockLabel)} — ${esc(unlockPrice)}</button>`
       : `<button class="btn" disabled>Purchase Unavailable in This State</button>`;
   }
+
+  // --- THIS WAS MISSING ---
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;flex-wrap:wrap;">
+      <div>
+        <div class="section-label" style="margin:0;">Free Preview — ${esc(data.city)}, ${esc(data.state)} ${esc(data.zip)}</div>
+        <div style="margin-top:8px;">${readyBadge}</div>
+      </div>
+      <div class="mono" style="font-size:11px;color:var(--text-detail);text-align:right;">${esc(data.generated_at || '')}</div>
+    </div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+      Showing <strong>${data.preview_count}</strong> of <strong>${data.preview_count + data.locked_count}</strong> factors. No overall verdict is issued from the free preview.
+    </p>
+    <table>
+      <tr><th>Factor</th><th>Value</th><th>Status</th></tr>
+      ${rows}
+    </table>
+    <div class="warn-box" style="margin-top:16px;">
+      <div class="warn-title">⚠️ ${data.locked_count} Factors Still Locked</div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">${esc(data.loss_aversion && data.loss_aversion.headline || '')}</p>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-top:8px;">${esc(data.loss_aversion && data.loss_aversion.message || '')}</p>
+    </div>
+    ${unlockBtn}
+    <button class="btn-sec" onclick="backToTriage()">← New Search</button>`;
+}
+
 async function checkPreflight() {
   document.getElementById('stage-preview').style.display = 'none';
   document.getElementById('stage-preflight').style.display = 'block';
@@ -589,7 +615,7 @@ async function loadFullReport() {
       body.innerHTML = `
         <div class="warn-box"><div class="warn-title">Payment Verified — Report Still Verifying</div>
         <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">${esc(r.data.message || '')}</p>
-        <p style="font-size:12px;color:var(--text-detail);margin-top:8px;">We only release the full report when all 13 factos verify fresh. Your portal will notify you the moment the report is ready.</p></div>`;
+        <p style="font-size:12px;color:var(--text-detail);margin-top:8px;">We only release the full report when all 14 factors verify fresh. Your portal will notify you the moment the report is ready.</p></div>`;
       return;
     }
     const factors = r.data.factors || [];
@@ -630,7 +656,7 @@ function showCrmOnboarding(reportToken) {
       <div style="font-size: 48px; margin-bottom: 16px;">🔗</div>
       <h2 style="font-size: 24px; font-weight: 900; color: var(--green);">Payment Verified. One Last Step.</h2>
       <p style="font-size: 15px; color: var(--text-muted); max-width: 600px; margin: 16px auto;">
-        You have unlocked the full 13-Factor CAT Intelligence Report. To complete Factors 12 and 13 (Historical Outcome and Cash Conversion), we need to securely connect your CRM. 
+        You have unlocked the full 13-Factor CAT Intelligence Report. To complete Factors 13 and 14 (Historical Outcome and Cash Conversion), we need to securely connect your CRM. 
       </p>
       <div class="info-box" style="text-align: left; max-width: 600px; margin: 20px auto;">
         <strong>Why we need this:</strong><br>
@@ -815,7 +841,7 @@ async function adminSourceHealth() {
   const zip = document.getElementById('adm-health-zip').value.trim();
   const out = document.getElementById('adm-health-result');
   if (!zip) { out.innerHTML = '<div class="err-box">Enter a ZIP.</div>'; return; }
-  out.innerHTML = '<p><span class="spinner"></span>Running full 13-Factor health…</p>';
+  out.innerHTML = '<p><span class="spinner"></span>Running full 14-Factor health…</p>';
   try {
     const r = await apiGet('sourceHealth', { zip });
     if (!r.success) { out.innerHTML = `<div class="err-box">${esc(r.error || 'Failed')}</div>`; return; }
