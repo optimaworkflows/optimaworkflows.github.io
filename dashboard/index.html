@@ -931,6 +931,43 @@ handleHashRouting();
 
 // Run when the hash changes in the URL bar
 window.addEventListener('hashchange', handleHashRouting);
+
+async function logDeploymentOutcome(recommendationId, zip) {
+  // Simple prompts to capture the reality
+  const revenue = prompt("What was the actual revenue generated from this deployment?", "150000");
+  if (revenue === null) return; // User cancelled
+  
+  const winRate = prompt("What was your close rate/win rate in this zone? (0-100)", "35");
+  if (winRate === null) return;
+
+  const cashDays = prompt("How many days did it take to collect cash? (Average)", "45");
+  if (cashDays === null) return;
+
+  try {
+    const r = await apiPost({
+      action: 'submitOutcome',
+      client_id: S.client.client_id,
+      zone_zip: zip,
+      recommendation_id: recommendationId,
+      revenue: Number(revenue),
+      submitted_claims: 20,
+      approved_claims: Math.round((Number(winRate) / 100) * 20),
+      total_claimed_value: Number(revenue) * 1.2,
+      total_approved_value: Number(revenue),
+      avg_days_to_cash: Number(cashDays),
+      source_quality: 'CLIENT_DASHBOARD_ENTRY'
+    });
+
+    if (r.success) {
+      alert("Thank you. Your proprietary model has been updated with these real-world outcomes.");
+    } else {
+      alert("Failed to log outcome: " + r.error);
+    }
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+}
+  
 </script>
 </body>
 </html>
