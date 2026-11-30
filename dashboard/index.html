@@ -298,12 +298,23 @@ document.getElementById('triage-form').addEventListener('submit', async (e) => {
   S.zip = document.getElementById('frm-zip').value.trim();
   S.intent = document.getElementById('frm-intent').value;
   const email = document.getElementById('frm-email').value.trim();
+  const phone = document.getElementById('frm-phone').value.trim();
   const btn = document.getElementById('btn-triage');
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span>Pulling live NOAA data...';
 
   try {
-    const r = await apiGet('runTriage', { zip: S.zip, intent: S.intent, email });
+    // Fetch the user's IP address from a free service
+    let ip = '';
+    try {
+      const ipRes = await fetch('https://api.ipify.org?format=json');
+      const ipData = await ipRes.json();
+      ip = ipData.ip;
+    } catch (err) {
+      console.log("IP fetch failed", err);
+    }
+
+    const r = await apiGet('runTriage', { zip: S.zip, intent: S.intent, email, phone, ip_address: ip });
     if (!r.success) throw new Error(r.error || 'Triage failed');
     S.previewData = r.data;
     renderPreview(r.data);
@@ -314,7 +325,6 @@ document.getElementById('triage-form').addEventListener('submit', async (e) => {
     btn.textContent = '⚡ Run Free Preview';
   }
 });
-
 function renderPreview(data) {
   ['stage-triage','stage-preflight','stage-purchase','stage-verify','stage-report'].forEach(id => {
     document.getElementById(id).style.display = 'none';
