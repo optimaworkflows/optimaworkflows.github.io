@@ -579,8 +579,10 @@ function showVerificationStage() {
       <p class="mono" style="font-size:11px;color:var(--text-detail);">Last checked: <span id="verify-last-check">—</span></p>
     </div>
     <div id="verify-status"></div>`;
+  
   if (S.pollTimer) clearInterval(S.pollTimer);
-   const tick = async () => {
+  
+  const tick = async () => {
     try {
       const r = await apiGet('getPaymentStatus', {
         payment_id: S.payment.payment_id,
@@ -593,14 +595,18 @@ function showVerificationStage() {
       if (r.status === 'verified') {
         clearInterval(S.pollTimer);
         
-        if (r.next_step === 'CONNECT_CLIENT_SYSTEMS') { showHistoricalBaseline(r.report_access.access_token); }
+        if (r.next_step === 'CONNECT_CLIENT_SYSTEMS') {
+          showHistoricalBaseline(r.report_access.access_token);
         } else if (r.report_access && r.report_access.access_token) {
           S.reportToken = r.report_access.access_token;
           loadFullReport();
         }
       }
-    } catch {}
+    } catch (err) {
+      console.error("Polling error", err);
+    }
   };
+  
   tick();
   S.pollTimer = setInterval(tick, 30000);
 }
@@ -733,7 +739,7 @@ async function submitBaselineData() {
     
     if (!r.success) throw new Error(r.error || 'Data submission failed');
     
-    loadFullReport(); // Reload the full report now that data is verified
+    loadFullReport();
   } catch (err) {
     errBox.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
     btn.disabled = false;
