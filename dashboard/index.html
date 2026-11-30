@@ -249,7 +249,7 @@ async function apiPost(payload = {}) {
 }
 
 /* ---------- Nav ---------- */
-function switchTab(id, el) {
+function switchTab(id, el, updateHash = true) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   const tab = document.getElementById(id);
@@ -257,11 +257,13 @@ function switchTab(id, el) {
   tab.classList.add('active');
   if (el) el.classList.add('active');
   
-  // Update the URL hash without reloading the page
-  if (history.pushState) {
-    history.pushState(null, null, '#' + id);
-  } else {
-    window.location.hash = id;
+  // Only update the URL hash if updateHash is true
+  if (updateHash) {
+    if (history.pushState) {
+      history.pushState(null, null, '#' + id);
+    } else {
+      window.location.hash = id;
+    }
   }
 }
 
@@ -930,21 +932,23 @@ function handleHashRouting() {
   
   if (hash === '#freepreview' || hash === '#cat' || hash === '#intelligence') {
     const catNav = document.querySelector('[data-tab="tab-cat"]');
-    switchTab('tab-cat', catNav);
-    backToTriage(); // Ensure the triage form is visible
+    // Pass 'false' to stop it from overwriting #freepreview
+    switchTab('tab-cat', catNav, false); 
+    backToTriage(); 
   } 
   else if (hash === '#billing') {
-    switchTab('tab-billing', document.querySelector('[data-tab="tab-billing"]'));
+    switchTab('tab-billing', document.querySelector('[data-tab="tab-billing"]'), false);
   }
   else if (hash === '#storm') {
-    switchTab('tab-storm', document.querySelector('[data-tab="tab-storm"]'));
+    switchTab('tab-storm', document.querySelector('[data-tab="tab-storm"]'), false);
   }
   else if (hash === '#admin') {
-    if (S.adminKey) switchTab('tab-admin', document.querySelector('[data-tab="tab-admin"]'));
+    if (S.adminKey) switchTab('tab-admin', document.querySelector('[data-tab="tab-admin"]'), false);
     else alert("Admin login required.");
   }
   else {
-    switchTab('tab-home', document.querySelector('[data-tab="tab-home"]'));
+    // Default to home if no hash
+    switchTab('tab-home', document.querySelector('[data-tab="tab-home"]'), false);
   }
 }
 
