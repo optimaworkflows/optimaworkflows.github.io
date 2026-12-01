@@ -655,11 +655,15 @@ function showVerificationStage() {
       document.getElementById('verify-last-check').textContent = new Date().toLocaleTimeString();
       if (!r.success) return;
       
-      if (r.status === 'verified') {
+            if (r.status === 'verified') {
         clearInterval(S.pollTimer);
         
         if (r.next_step === 'CONNECT_CLIENT_SYSTEMS') {
-          showHistoricalBaseline(r.report_access.access_token);
+          if (r.report_access && r.report_access.access_token) {
+            showHistoricalBaseline(r.report_access.access_token);
+          } else {
+            document.getElementById('verify-status').innerHTML = `<div class="err-box">Payment verified, but access token generation failed. Please contact support.</div>`;
+          }
         } else if (r.report_access && r.report_access.access_token) {
           S.reportToken = r.report_access.access_token;
           loadFullReport();
