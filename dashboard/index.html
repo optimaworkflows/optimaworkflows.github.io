@@ -426,6 +426,12 @@ function renderPreview(data) {
     <button class="btn-sec" onclick="backToTriage()">← New Search</button>`;
 }
 async function checkPreflight() {
+  // FAST TRACK FOR ADMIN
+  if (sessionStorage.getItem('optima_admin_ip_bypass') === 'true') {
+    document.getElementById('stage-preview').style.display = 'none';
+    showPurchaseStage();
+    return;
+  }
   document.getElementById('stage-preview').style.display = 'none';
   document.getElementById('stage-preflight').style.display = 'block';
   const body = document.getElementById('preflight-body');
@@ -1014,6 +1020,7 @@ async function checkAdminIpBypass() {
       
       // Also pre-fill a dummy email so you don't have to type it
       document.getElementById('frm-email').value = "admin@optimaworkflows.com";
+      sessionStorage.setItem('optima_admin_ip_bypass', 'true');
     }
   } catch (err) {
     console.log("Admin IP check failed", err);
