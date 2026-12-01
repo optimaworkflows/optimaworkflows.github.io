@@ -571,6 +571,34 @@ async function submitPurchase() {
   }
 
   try {
+    // Get the IP for the admin bypass
+    let ip = '';
+    try { const ipRes = await fetch('https://api.ipify.org?format=json'); const ipData = await ipRes.json(); ip = ipData.ip; } catch(e){}
+
+    const cr = await apiPost({
+      action: 'createClient', business_name: business, contact_name: contact,
+      email, phone, services_owned: 'cat', tier: 'per_zone',
+      payment_method: S.payMethod.toLowerCase()
+    });
+    if (!cr.success) throw new Error(cr.error || 'Client creation failed');
+    if (cr.existing && cr.requires_portal_login) {
+      throw new Error('An account already exists for this email. Please use a different email for testing.');
+    }
+    S.client = cr.client;
+    document.getElementById('sidebar-name').textContent = business;
+    document.getElementById('sidebar-tier').textContent = 'CAT Per-Zone';
+
+    const pr = await apiPost({
+      action: 'logPayment',
+      client_id: S.client.client_id,
+      service: 'CAT', tier: 'per_zone',
+      zone_zip: S.zip, intent: S.intent,
+      method: S.payMethod, reference: '',
+      ip_address: ip // <--- ADD THIS LINE
+    });
+    if (!pr.success) throw new Error(pr.error || 'Payment logging failed');
+  
+  try {
     const cr = await apiPost({
       action: 'createClient', business_name: business, contact_name: contact,
       email, phone, services_owned: 'cat', tier: 'per_zone',
