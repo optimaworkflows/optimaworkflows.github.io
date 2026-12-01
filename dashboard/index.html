@@ -767,8 +767,9 @@ async function showBaselineForm() {
     </div>
   `;
   
-  try {
-    const r = await apiGet('createDataIntegrationIntent', { 
+   try {
+    const r = await apiPost({ 
+      action: 'createDataIntegrationIntent',
       zip: S.zip, 
       report_token: S.reportToken,
       provider_key: 'MANUAL_ENTRY',
