@@ -994,6 +994,34 @@ async function logDeploymentOutcome(recommendationId, zip) {
     alert("Error: " + err.message);
   }
 }
+/* ---------- ADMIN IP BYPASS ---------- */
+async function checkAdminIpBypass() {
+  try {
+    // 1. Get the current IP
+    const res = await fetch('https://api.ipify.org?format=json');
+    const data = await res.json();
+    const currentIp = data.ip;
+
+    // 2. Call a new backend endpoint to check if this IP is whitelisted
+    const r = await apiGet('checkIp', { ip: currentIp });
+    
+    // 3. If the backend says this IP is the admin, remove the 'required' attributes
+    if (r.success && r.is_admin) {
+      document.getElementById('frm-email').removeAttribute('required');
+      document.getElementById('frm-phone').removeAttribute('required');
+      document.getElementById('frm-email').previousElementSibling.textContent = "Work Email (Optional for Admin)";
+      document.getElementById('frm-phone').previousElementSibling.textContent = "Phone Number (Optional for Admin)";
+      
+      // Also pre-fill a dummy email so you don't have to type it
+      document.getElementById('frm-email').value = "admin@optimaworkflows.com";
+    }
+  } catch (err) {
+    console.log("Admin IP check failed", err);
+  }
+}
+
+// Run this when the page loads
+document.addEventListener('DOMContentLoaded', checkAdminIpBypass);
   
 </script>
 </body>
