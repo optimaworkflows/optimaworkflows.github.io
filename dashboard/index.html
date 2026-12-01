@@ -712,6 +712,7 @@ async function loadFullReport() {
         <td><span class="badge ${f.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${esc(f.data_status || '')}</span></td>
         <td>${f.score !== null && f.score !== undefined ? esc(String(f.score)) : '—'}</td>
       </tr>`).join('');
+    const scoreDisplay = r.data.score === 0 || r.data.score === null ? 'PENDING' : r.data.score;
     const vc = r.data.verdict === 'DEPLOY' ? 'bg-green' : r.data.verdict && r.data.verdict.indexOf('SELECTIVE') >= 0 ? 'bg-amber' : 'bg-red';
     body.innerHTML = `
       <div style="border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;">
