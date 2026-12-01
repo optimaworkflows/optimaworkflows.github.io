@@ -684,10 +684,18 @@ async function loadFullReport() {
   document.getElementById('stage-report').style.display = 'block';
   const body = document.getElementById('report-body');
   body.innerHTML = '<p><span class="spinner"></span>Rendering full report…</p>';
+  
+  // Check if the current user is the Admin
+  const isAdmin = sessionStorage.getItem('optima_admin_ip_bypass') === 'true';
+
   try {
     const r = await apiGet('getFullReport', {
-      zip: S.zip, report_token: S.reportToken, intent: S.intent
+      zip: S.zip, 
+      report_token: S.reportToken, 
+      intent: S.intent,
+      force_report: isAdmin // Send the bypass flag
     });
+    
     if (!r.success) throw new Error(r.error || 'Report load failed');
     if (r.data.report_status === 'VERIFYING_LIVE_INTELLIGENCE') {
       body.innerHTML = `
