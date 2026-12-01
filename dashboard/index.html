@@ -121,9 +121,11 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
     </div>
   </section>
   <!-- CAT INTELLIGENCE -->
-  <section id="tab-cat" class="tab">
-    <h1>CAT Intelligence</h1>
-    <p class="lead">Enter a ZIP and intent. Free preview returns only verified weather intelligence — never simulated.</p>
+    <section id="tab-cat" class="tab">
+    <div id="cat-header">
+      <h1>CAT Intelligence</h1>
+      <p class="lead">Enter a ZIP and intent. Free preview returns only verified weather intelligence — never simulated.</p>
+    </div>
 
     <div id="stage-triage" class="card">
       <form id="triage-form">
@@ -463,12 +465,22 @@ async function checkPreflight() {
   }
 }
 
-function backToTriage() { hideAllStages(); document.getElementById('stage-triage').style.display = 'block'; }
+function backToTriage() { 
+  hideAllStages(); 
+  document.getElementById('stage-triage').style.display = 'block'; 
+  // Show the header when returning to triage
+  const header = document.getElementById('cat-header');
+  if (header) header.style.display = 'block';
+}
 function backToPreview() { hideAllStages(); document.getElementById('stage-preview').style.display = 'block'; }
 function hideAllStages() {
   ['stage-triage','stage-preview','stage-preflight','stage-purchase','stage-verify','stage-report'].forEach(id => {
-    document.getElementById(id).style.display = 'none';
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
   });
+  // Hide the header when viewing stages
+  const header = document.getElementById('cat-header');
+  if (header) header.style.display = 'none';
 }
 
 /* ---------- Purchase (with backend-fetched banking details) ---------- */
