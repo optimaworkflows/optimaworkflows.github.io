@@ -299,22 +299,25 @@ document.getElementById('triage-form').addEventListener('submit', async (e) => {
   document.getElementById('triage-error').innerHTML = '';
   S.zip = document.getElementById('frm-zip').value.trim();
   S.intent = document.getElementById('frm-intent').value;
-  const email = document.getElementById('frm-email').value.trim();
-  const phone = document.getElementById('frm-phone').value.trim();
+  
+  // NEW: Save these to the global state so we can use them on the payment screen
+  S.triageEmail = document.getElementById('frm-email').value.trim();
+  S.triagePhone = document.getElementById('frm-phone').value.trim();
+  
+  const email = S.triageEmail;
+  const phone = S.triagePhone;
+  
   const btn = document.getElementById('btn-triage');
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span>Pulling live NOAA data...';
 
   try {
-    // Fetch the user's IP address from a free service
     let ip = '';
     try {
       const ipRes = await fetch('https://api.ipify.org?format=json');
       const ipData = await ipRes.json();
       ip = ipData.ip;
-    } catch (err) {
-      console.log("IP fetch failed", err);
-    }
+    } catch (err) { console.log("IP fetch failed", err); }
 
     const r = await apiGet('runTriage', { zip: S.zip, intent: S.intent, email, phone, ip_address: ip });
     if (!r.success) throw new Error(r.error || 'Triage failed');
@@ -518,16 +521,28 @@ function renderPurchaseForm() {
     bankHtml = `<div class="warn-box"><div class="warn-title">Banking Details Not Configured</div><p style="font-size:13px;color:var(--text-muted);">Contact support before wiring funds. The backend's OPTIMA_BANK_* Script Properties are not yet populated.</p></div>`;
   }
 
-  body.innerHTML = `
+    body.innerHTML = `
     <h3 class="section-label" style="color:var(--green);">${esc(label)} — ${esc(price)}</h3>
     <p style="font-size:13px;color:var(--text-muted);margin:8px 0 16px;">Enter your business details below. Your payment will be manually verified within 2 business hours.</p>
     <div class="form-row">
-      <div class="form-group"><label>Business Name</label><input id="pay-business" placeholder="Acme Roofing LLC" required></div>
-      <div class="form-group"><label>Contact Name</label><input id="pay-contact" placeholder="Jane Smith"></div>
+      <div class="form-group">
+        <label>Business Name</label>
+        <input id="pay-business" placeholder="Acme Roofing LLC" required>
+      </div>
+      <div class="form-group">
+        <label>Contact Name</label>
+        <input id="pay-contact" placeholder="Jane Smith">
+      </div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Email</label><input id="pay-email" type="email" required></div>
-      <div class="form-group"><label>Phone</label><input id="pay-phone" placeholder="(555) 123-4567"></div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="pay-email" type="email" value="${esc(S.triageEmail || (S.client ? S.client.email : ''))}" required>
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input id="pay-phone" placeholder="(555) 123-4567" value="${esc(S.triagePhone || (S.client ? S.client.phone : ''))}">
+      </div>
     </div>
     ${bankHtml}
     <div id="purchase-error"></div>
@@ -549,6 +564,7 @@ async function submitPurchase() {
   const contact = document.getElementById('pay-contact').value.trim();
   const email = document.getElementById('pay-email').value.trim();
   const phone = document.getElementById('pay-phone').value.trim();
+  
   if (!business || !email) {
     showErr('purchase-error', 'Business name and email are required.');
     return;
