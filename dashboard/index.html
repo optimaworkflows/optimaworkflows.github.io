@@ -789,12 +789,15 @@ async function submitBaselineData() {
   btn.innerHTML = '<span class="spinner"></span>Processing baseline data...';
 
   try {
+    // Check if we have a client_id, if not, use the API to get it from the token
+    let clientId = S.client ? S.client.client_id : null;
+    
     const r = await apiPost({
       action: 'submitManualClientData',
-      client_id: S.client.client_id,
+      client_id: clientId,
       integration_id: S.integrationId,
       zone_zip: S.zip,
-      report_token: S.reportToken,
+      report_token: S.reportToken, // This is the ultimate fallback
       avg_days_to_cash: Number(document.getElementById('crm-cash').value),
       win_rate: Number(document.getElementById('crm-win').value),
       approval_rate: Number(document.getElementById('crm-approval').value),
