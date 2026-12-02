@@ -126,7 +126,16 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
       <h1>CAT Intelligence</h1>
       <p class="lead">Enter a ZIP and intent. Free preview returns only verified weather intelligence — never simulated.</p>
     </div>
-
+        <div id="compare-stage" class="card" style="display:none; border-top:4px solid var(--blue); margin-top:20px;">
+      <h3 class="section-label" style="color:var(--blue);">Compare Two Paid Zones</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">You must have purchased the Full 14-Factor report for both ZIPs to compare them.</p>
+      <div class="form-row">
+        <div class="form-group"><label>ZIP Code A</label><input id="cmp-zip-a" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
+        <div class="form-group"><label>ZIP Code B</label><input id="cmp-zip-b" pattern="\d{5}" maxlength="5" placeholder="76102"></div>
+      </div>
+      <button class="btn btn-blue" onclick="runComparison()">⚖️ Compare Zones</button>
+      <div id="cmp-result" style="margin-top:16px;"></div>
+    </div>
     <div id="stage-triage" class="card">
       <form id="triage-form">
         <div class="form-row">
@@ -155,6 +164,54 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
     <div id="stage-report" class="card" style="display:none;border-top:4px solid var(--green);"><div id="report-body"></div></div>
   </section>
 
+async function runComparison() {
+  const zipA = document.getElementById('cmp-zip-a').value.trim();
+  const zipB = document.getElementById('cmp-zip-b').value.trim();
+  const out = document.getElementById('cmp-result');
+  
+  if (!zipA || !zipB) {
+    out.innerHTML = '<div class="err-box">Enter two valid ZIP codes.</div>';
+    return;
+  }
+
+  out.innerHTML = '<p><span class="spinner"></span>Comparing data...</p>';
+
+  try {
+    const r = await apiGet('compareZips', {
+      client_id: S.client ? S.client.client_id : '', // Or from session
+      zip_a: zipA,
+      zip_b: zipB
+    });
+
+    if (!r.success) throw new Error(r.error || 'Comparison failed');
+
+    const a = r.comparison.zip_a;
+    const b = r.comparison.zip_b;
+
+    const rows = a.factors.map((fa, i) => {
+      const fb = b.factors[i] || {};
+      return `
+        <tr>
+          <td><strong>${esc(fa.label)}</strong></td>
+          <td>${fa.value} <span style="font-size:10px;">${esc(fa.unit || '')}</span></td>
+          <td>${fb.value} <span style="font-size:10px;">${esc(fb.unit || '')}</span></td>
+        </tr>`;
+    }).join('');
+
+    out.innerHTML = `
+      <div class="info-box" style="margin-bottom:12px;">
+        <strong>${esc(zipA)}:</strong> Score ${a.score} (${a.verdict}) vs 
+        <strong>${esc(zipB)}:</strong> Score ${b.score} (${b.verdict})
+      </div>
+      <table>
+        <tr><th>Factor</th><th>ZIP ${esc(zipA)}</th><th>ZIP ${esc(zipB)}</th></tr>
+        ${rows}
+      </table>`;
+  } catch (err) {
+    out.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
+  }
+}
+  
   <!-- STORM AUDIT -->
   <section id="tab-storm" class="tab">
     <h1>Storm Audit</h1>
