@@ -751,7 +751,7 @@ async function loadFullReport() {
         <tr><th>Factor</th><th>Value</th><th>Status</th><th>Score</th></tr>
         ${rows}
       </table>
-      ${r.data.guidance ? `<div class="info-box" style="margin-top:16px;">${esc(r.data.guidance)}</div>` : ''}
+      ${r.data.guidance ? `<div class="info-box" style="margin-top:16px; padding: 20px; line-height: 1.8;">${r.data.guidance.split('\n').map(line => `<div style="margin-bottom: 8px;">${esc(line)}</div>`).join('')}</div>` : ''}
       ${refreshBtnHtml}
       <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">${esc(r.data.disclaimer || '')}</p>`;
   } catch (err) {
