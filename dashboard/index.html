@@ -1147,57 +1147,78 @@ async function checkAdminIpBypass() {
 // Run this when the page loads
 document.addEventListener('DOMContentLoaded', checkAdminIpBypass);
 
- async function runComparison() {
-    const zipA = document.getElementById('cmp-zip-a').value.trim();
-    const zipB = document.getElementById('cmp-zip-b').value.trim();
-    const out = document.getElementById('cmp-result');
-    
-    if (!zipA || !zipB) {
-      out.innerHTML = '<div class="err-box">Enter two valid ZIP codes.</div>';
+async function runComparison() {
+  const zipA = document.getElementById('cmp-zip-a').value.trim();
+  const zipB = document.getElementById('cmp-zip-b').value.trim();
+  const out = document.getElementById('cmp-result');
+  
+  if (!zipA || !zipB) {
+    out.innerHTML = '<div class="err-box">Enter two valid ZIP codes.</div>';
+    return;
+  }
+
+  out.innerHTML = '<p><span class="spinner"></span>Comparing data...</p>';
+
+  try {
+    // If Admin bypass is active, we pass a dummy client_id for testing
+    const isAdmin = sessionStorage.getItem('optima_admin_ip_bypass') === 'true';
+    const clientId = S.client ? S.client.client_id : (isAdmin ? 'TEST_CLIENT' : '');
+
+    const r = await apiGet('compareZips', {
+      client_id: clientId,
+      zip_a: zipA,
+      zip_b: zipB
+    });
+
+    // HANDLE PAYMENT REQUIRED ERROR
+    if (!r.success && r.requires_payment) {
+      const payBtnHtml = r.requires_payment.map(zip => `
+        <button class="btn btn-amber" style="margin-top: 8px; width: 100%;" onclick="document.getElementById('frm-zip').value='${zip}'; backToTriage();">
+          Purchase Report for ZIP ${zip} — $7,000
+        </button>
+      `).join('');
+
+      out.innerHTML = `
+        <div class="warn-box" style="border-color: var(--amber);">
+          <div class="warn-title">⚠️ Payment Required</div>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">${esc(r.message)}</p>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+            To unlock the side-by-side comparison and capital allocation matrix, you must purchase the full 14-factor report for both target zones.
+          </p>
+          ${payBtnHtml}
+        </div>`;
       return;
     }
 
-    out.innerHTML = '<p><span class="spinner"></span>Comparing data...</p>';
+    if (!r.success) throw new Error(r.error || 'Comparison failed');
 
-    try {
-      const r = await apiGet('compareZips', {
-        client_id: S.client ? S.client.client_id : '',
-        zip_a: zipA,
-        zip_b: zipB
-      });
+    const a = r.comparison.zip_a;
+    const b = r.comparison.zip_b;
 
-      if (!r.success) throw new Error(r.error || 'Comparison failed');
+    // ... rest of the rendering logic remains the same
+    const rows = a.factors.map((fa, i) => {
+      const fb = b.factors[i] || {};
+      return `
+        <tr>
+          <td><strong>${esc(fa.label)}</strong></td>
+          <td>${fa.value} <span style="font-size:10px;">${esc(fa.unit || '')}</span></td>
+          <td>${fb.value} <span style="font-size:10px;">${esc(fb.unit || '')}</span></td>
+        </tr>`;
+    }).join('');
 
-      const a = r.comparison.zip_a;
-      const b = r.comparison.zip_b;
-
-      const rows = a.factors.map((fa, i) => {
-        const fb = b.factors[i] || {};
-        return `
-          <tr>
-            <td><strong>${esc(fa.label)}</strong></td>
-            <td>${fa.value} <span style="font-size:10px;">${esc(fa.unit || '')}</span></td>
-            <td>${fb.value} <span style="font-size:10px;">${esc(fb.unit || '')}</span></td>
-          </tr>`;
-      }).join('');
-
-      out.innerHTML = `
-        <div class="info-box" style="margin-bottom:12px;">
-          <strong>${esc(zipA)}:</strong> Score ${a.score} (${a.verdict}) vs 
-          <strong>${esc(zipB)}:</strong> Score ${b.score} (${b.verdict})
-        </div>
-        <table>
-          <tr><th>Factor</th><th>ZIP ${esc(zipA)}</th><th>ZIP ${esc(zipB)}</th></tr>
-          ${rows}
-        </table>`;
-    } catch (err) {
-      out.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
-    }
+    out.innerHTML = `
+      <div class="info-box" style="margin-bottom:12px;">
+        <strong>${esc(zipA)}:</strong> Score ${a.score} (${a.verdict}) vs 
+        <strong>${esc(zipB)}:</strong> Score ${b.score} (${b.verdict})
+      </div>
+      <table>
+        <tr><th>Factor</th><th>ZIP ${esc(zipA)}</th><th>ZIP ${esc(zipB)}</th></tr>
+        ${rows}
+      </table>`;
+  } catch (err) {
+    out.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
   }
-
-  /* ---------- Bootstrap & URL Routing ---------- */
-  loadHealth();
-  // ...  
+}  
   
 </script>
 </body>
