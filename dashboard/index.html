@@ -126,16 +126,7 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
       <h1>CAT Intelligence</h1>
       <p class="lead">Enter a ZIP and intent. Free preview returns only verified weather intelligence — never simulated.</p>
     </div>
-        <div id="compare-stage" class="card" style="display:none; border-top:4px solid var(--blue); margin-top:20px;">
-      <h3 class="section-label" style="color:var(--blue);">Compare Two Paid Zones</h3>
-      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">You must have purchased the Full 14-Factor report for both ZIPs to compare them.</p>
-      <div class="form-row">
-        <div class="form-group"><label>ZIP Code A</label><input id="cmp-zip-a" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
-        <div class="form-group"><label>ZIP Code B</label><input id="cmp-zip-b" pattern="\d{5}" maxlength="5" placeholder="76102"></div>
-      </div>
-      <button class="btn btn-blue" onclick="runComparison()">⚖️ Compare Zones</button>
-      <div id="cmp-result" style="margin-top:16px;"></div>
-    </div>
+        
     <div id="stage-triage" class="card">
       <form id="triage-form">
         <div class="form-row">
@@ -162,7 +153,17 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
     <div id="stage-purchase" class="card" style="display:none;border-top:4px solid var(--green);"><div id="purchase-body"></div></div>
     <div id="stage-verify" class="card" style="display:none;border-top:4px solid var(--amber);"><div id="verify-body"></div></div>
     <div id="stage-report" class="card" style="display:none;border-top:4px solid var(--green);"><div id="report-body"></div></div>
-  </section>
+    <div id="compare-stage" class="card" style="display:none; border-top:4px solid var(--blue); margin-top:20px;">
+      <h3 class="section-label" style="color:var(--blue);">Compare Two Paid Zones</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">You must have purchased the Full 14-Factor report for both ZIPs to compare them.</p>
+      <div class="form-row">
+        <div class="form-group"><label>ZIP Code A</label><input id="cmp-zip-a" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
+        <div class="form-group"><label>ZIP Code B</label><input id="cmp-zip-b" pattern="\d{5}" maxlength="5" placeholder="76102"></div>
+      </div>
+      <button class="btn btn-blue" onclick="runComparison()">⚖️ Compare Zones</button>
+      <div id="cmp-result" style="margin-top:16px;"></div>
+    </div>  
+    </section>
 
 async function runComparison() {
   const zipA = document.getElementById('cmp-zip-a').value.trim();
