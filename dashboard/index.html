@@ -164,54 +164,6 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
       <div id="cmp-result" style="margin-top:16px;"></div>
     </div>  
     </section>
-
-async function runComparison() {
-  const zipA = document.getElementById('cmp-zip-a').value.trim();
-  const zipB = document.getElementById('cmp-zip-b').value.trim();
-  const out = document.getElementById('cmp-result');
-  
-  if (!zipA || !zipB) {
-    out.innerHTML = '<div class="err-box">Enter two valid ZIP codes.</div>';
-    return;
-  }
-
-  out.innerHTML = '<p><span class="spinner"></span>Comparing data...</p>';
-
-  try {
-    const r = await apiGet('compareZips', {
-      client_id: S.client ? S.client.client_id : '', // Or from session
-      zip_a: zipA,
-      zip_b: zipB
-    });
-
-    if (!r.success) throw new Error(r.error || 'Comparison failed');
-
-    const a = r.comparison.zip_a;
-    const b = r.comparison.zip_b;
-
-    const rows = a.factors.map((fa, i) => {
-      const fb = b.factors[i] || {};
-      return `
-        <tr>
-          <td><strong>${esc(fa.label)}</strong></td>
-          <td>${fa.value} <span style="font-size:10px;">${esc(fa.unit || '')}</span></td>
-          <td>${fb.value} <span style="font-size:10px;">${esc(fb.unit || '')}</span></td>
-        </tr>`;
-    }).join('');
-
-    out.innerHTML = `
-      <div class="info-box" style="margin-bottom:12px;">
-        <strong>${esc(zipA)}:</strong> Score ${a.score} (${a.verdict}) vs 
-        <strong>${esc(zipB)}:</strong> Score ${b.score} (${b.verdict})
-      </div>
-      <table>
-        <tr><th>Factor</th><th>ZIP ${esc(zipA)}</th><th>ZIP ${esc(zipB)}</th></tr>
-        ${rows}
-      </table>`;
-  } catch (err) {
-    out.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
-  }
-}
   
   <!-- STORM AUDIT -->
   <section id="tab-storm" class="tab">
@@ -1183,6 +1135,58 @@ async function checkAdminIpBypass() {
 }
 // Run this when the page loads
 document.addEventListener('DOMContentLoaded', checkAdminIpBypass);
+
+ async function runComparison() {
+    const zipA = document.getElementById('cmp-zip-a').value.trim();
+    const zipB = document.getElementById('cmp-zip-b').value.trim();
+    const out = document.getElementById('cmp-result');
+    
+    if (!zipA || !zipB) {
+      out.innerHTML = '<div class="err-box">Enter two valid ZIP codes.</div>';
+      return;
+    }
+
+    out.innerHTML = '<p><span class="spinner"></span>Comparing data...</p>';
+
+    try {
+      const r = await apiGet('compareZips', {
+        client_id: S.client ? S.client.client_id : '',
+        zip_a: zipA,
+        zip_b: zipB
+      });
+
+      if (!r.success) throw new Error(r.error || 'Comparison failed');
+
+      const a = r.comparison.zip_a;
+      const b = r.comparison.zip_b;
+
+      const rows = a.factors.map((fa, i) => {
+        const fb = b.factors[i] || {};
+        return `
+          <tr>
+            <td><strong>${esc(fa.label)}</strong></td>
+            <td>${fa.value} <span style="font-size:10px;">${esc(fa.unit || '')}</span></td>
+            <td>${fb.value} <span style="font-size:10px;">${esc(fb.unit || '')}</span></td>
+          </tr>`;
+      }).join('');
+
+      out.innerHTML = `
+        <div class="info-box" style="margin-bottom:12px;">
+          <strong>${esc(zipA)}:</strong> Score ${a.score} (${a.verdict}) vs 
+          <strong>${esc(zipB)}:</strong> Score ${b.score} (${b.verdict})
+        </div>
+        <table>
+          <tr><th>Factor</th><th>ZIP ${esc(zipA)}</th><th>ZIP ${esc(zipB)}</th></tr>
+          ${rows}
+        </table>`;
+    } catch (err) {
+      out.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
+    }
+  }
+
+  /* ---------- Bootstrap & URL Routing ---------- */
+  loadHealth();
+  // ...  
   
 </script>
 </body>
