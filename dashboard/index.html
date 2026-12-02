@@ -1095,30 +1095,38 @@ async function logDeploymentOutcome(recommendationId, zip) {
 /* ---------- ADMIN IP BYPASS ---------- */
 async function checkAdminIpBypass() {
   try {
-    // 1. Get the current IP
+    // 1. Check for URL parameter override (?admin=true)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('admin') === 'true') {
+      document.getElementById('frm-email').removeAttribute('required');
+      document.getElementById('frm-phone').removeAttribute('required');
+      document.getElementById('frm-email').value = "admin@optimaworkflows.com";
+      document.getElementById('frm-phone').value = "5551234567";
+      sessionStorage.setItem('optima_admin_ip_bypass', 'true');
+      console.log("Admin bypass activated via URL parameter.");
+      return;
+    }
+
+    // 2. Check by IP address
     const res = await fetch('https://api.ipify.org?format=json');
     const data = await res.json();
     const currentIp = data.ip;
 
-    // 2. Call a new backend endpoint to check if this IP is whitelisted
     const r = await apiGet('checkIp', { ip: currentIp });
     
-    // 3. If the backend says this IP is the admin, remove the 'required' attributes
     if (r.success && r.is_admin) {
       document.getElementById('frm-email').removeAttribute('required');
       document.getElementById('frm-phone').removeAttribute('required');
-      document.getElementById('frm-email').previousElementSibling.textContent = "Work Email (Optional for Admin)";
-      document.getElementById('frm-phone').previousElementSibling.textContent = "Phone Number (Optional for Admin)";
-      
-      // Also pre-fill a dummy email so you don't have to type it
       document.getElementById('frm-email').value = "admin@optimaworkflows.com";
+      document.getElementById('frm-phone').value = "5551234567";
+      
       sessionStorage.setItem('optima_admin_ip_bypass', 'true');
+      console.log("Admin bypass activated via IP match.");
     }
   } catch (err) {
     console.log("Admin IP check failed", err);
   }
 }
-
 // Run this when the page loads
 document.addEventListener('DOMContentLoaded', checkAdminIpBypass);
   
