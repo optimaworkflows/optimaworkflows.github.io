@@ -423,7 +423,6 @@ function renderPreview(data) {
   const unlockPrice = data.unlock && data.unlock.price_usd
     ? '$' + Number(data.unlock.price_usd).toLocaleString()
     : 'Full Report';
-  const unlockLabel = data.unlock && data.unlock.label ? data.unlock.label : 'Unlock Full Report';
   
   const readyBadge = data.purchase_ready
     ? '<span class="badge bg-green">Zone Verified</span>'
@@ -431,32 +430,6 @@ function renderPreview(data) {
 
   // Get the Severity Status directly from the backend
   const severity = data.severity_status || 'NO_EVENT';
-  const severityTitle = data.severity_title || 'Deployment Advisory';
-  const severityMsg = data.severity_message || '';
-
-  // Style the advisory box based on severity
-  let boxStyle = '';
-  let titleColor = '';
-
-  if (severity === 'NO_EVENT') {
-    boxStyle = 'background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-hairline);';
-    titleColor = 'var(--text-muted)';
-  } else if (severity === 'LOW') {
-    boxStyle = 'background: rgba(64, 196, 255, 0.05); border: 1px solid var(--blue);';
-    titleColor = 'var(--blue)';
-  } else if (severity === 'MODERATE') {
-    boxStyle = 'background: rgba(255, 184, 0, 0.08); border: 1px solid var(--amber);';
-    titleColor = 'var(--amber)';
-  } else if (severity === 'CRITICAL') {
-    boxStyle = 'background: rgba(255, 82, 82, 0.08); border: 1px solid var(--red);';
-    titleColor = 'var(--red)';
-  }
-
-  const unlockBtn = `
-      // Get the Severity Status directly from the backend
-  const severity = data.severity_status || 'NO_EVENT';
-  const severityTitle = data.severity_title || 'Deployment Advisory';
-  const severityMsg = data.severity_message || '';
 
   // Style the advisory box based on severity
   let boxStyle = '';
@@ -489,6 +462,30 @@ function renderPreview(data) {
       </div>
       <button class="btn" style="width: 100%;" onclick="checkPreflight()">🔓 Unlock Full 14-Factor Report — ${esc(unlockPrice)}</button>
     </div>`;
+
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;flex-wrap:wrap;">
+      <div>
+        <div class="section-label" style="margin:0;">Free Preview — ${esc(data.city)}, ${esc(data.state)} ${esc(data.zip)}</div>
+        <div style="margin-top:8px;">${readyBadge}</div>
+      </div>
+      <div class="mono" style="font-size:11px;color:var(--text-detail);text-align:right;">${esc(data.generated_at || '')}</div>
+    </div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+      Showing <strong>${data.preview_count}</strong> of <strong>${data.preview_count + data.locked_count}</strong> factors. No overall verdict is issued from the free preview.
+    </p>
+    <table>
+      <tr><th>Factor</th><th>Value</th><th>Status</th></tr>
+      ${rows}
+    </table>
+    <div class="warn-box" style="margin-top:16px;">
+      <div class="warn-title">⚠️ ${data.locked_count} Factors Still Locked</div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">${esc(data.loss_aversion && data.loss_aversion.headline || '')}</p>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-top:8px;">${esc(data.loss_aversion && data.loss_aversion.message || '')}</p>
+    </div>
+    ${unlockBtn}
+    <button class="btn-sec" onclick="backToTriage()">← New Search</button>`;
+}
 async function checkPreflight() {
   // FAST TRACK FOR ADMIN
   if (sessionStorage.getItem('optima_admin_ip_bypass') === 'true') {
