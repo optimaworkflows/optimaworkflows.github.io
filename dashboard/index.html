@@ -732,14 +732,15 @@ async function loadFullReport() {
     
     const vc = r.data.verdict === 'DEPLOY' ? 'bg-green' : r.data.verdict && r.data.verdict.indexOf('SELECTIVE') >= 0 ? 'bg-amber' : 'bg-red';
     
-    // Add the refresh button if data is missing
+        // Add the refresh button if data is missing
     const refreshBtnHtml = hasMissingFactors ? `
-      <div style="margin-top: 20px; padding: 16px; border: 1px solid var(--amber); background: rgba(255,184,0,0.05); border-radius: 6px; text-align: center;">
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-          <strong>Some live APIs were temporarily unavailable.</strong><br>
-          Your historical baseline data is safely stored. Click below to refresh the live data without re-entering your CRM information.
+      <div style="margin-top: 20px; padding: 20px; border: 1px solid var(--amber); background: rgba(255,184,0,0.05); border-radius: 6px; text-align: center;">
+        <h4 style="color: var(--amber); font-size: 16px; font-weight: 800; margin-bottom: 8px;">⏳ Verifying Live Market Data</h4>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6;">
+          Some live API feeds were temporarily unavailable. <strong>Your historical baseline data is securely stored.</strong><br><br>
+          Our system is automatically retrying the data fetch in the background. <strong>You will receive an email notification the moment your full 14-factor report is fully verified and ready.</strong>
         </p>
-        <button class="btn btn-amber" style="width: auto; padding: 10px 20px;" onclick="loadFullReport()">♻ Refresh Live Data</button>
+        <button class="btn btn-amber" style="width: auto; padding: 10px 20px;" onclick="loadFullReport()">♻ Retry Now</button>
       </div>` : '';
 
     body.innerHTML = `
