@@ -395,41 +395,42 @@ function renderPreview(data) {
   }
 
   const unlockBtn = `
-    <div style="${boxStyle} border-radius: 6px; padding: 20px; margin-top: 16px; text-align: center;">
-      <h4 style="color: ${titleColor}; font-size: 18px; font-weight: 900; margin-bottom: 8px;">${severityTitle}</h4>
-      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6;">
-        ${severityMsg}
-      </p>
-      <p style="font-size: 13px; color: var(--text-dim); margin-bottom: 16px; line-height: 1.6; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px;">
-        <strong>Want to know if this event translates to profit?</strong><br>
-        The full 14-factor report calculates roof age, material vulnerability, permit speeds, and competitor saturation for this specific ZIP code.
-      </p>
-      <button class="btn" onclick="checkPreflight()">🔓 ${esc(unlockLabel)} — ${esc(unlockPrice)}</button>
-    </div>`;
+      // Get the Severity Status directly from the backend
+  const severity = data.severity_status || 'NO_EVENT';
+  const severityTitle = data.severity_title || 'Deployment Advisory';
+  const severityMsg = data.severity_message || '';
 
-  body.innerHTML = `
-    <div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;flex-wrap:wrap;">
-      <div>
-        <div class="section-label" style="margin:0;">Free Preview — ${esc(data.city)}, ${esc(data.state)} ${esc(data.zip)}</div>
-        <div style="margin-top:8px;">${readyBadge}</div>
+  // Style the advisory box based on severity
+  let boxStyle = '';
+  let titleColor = '';
+  let ctaHeadline = '';
+  let ctaMessage = '';
+
+  if (severity === 'NO_EVENT' || severity === 'LOW') {
+    boxStyle = 'background: rgba(64, 196, 255, 0.05); border: 1px solid var(--blue);';
+    titleColor = 'var(--blue)';
+    ctaHeadline = "🛑 NO STORM TODAY. DON'T MOBILIZE YET.";
+    ctaMessage = "But don't ignore this zone. When the next storm hits, will you be the first one there? The free preview only shows weather. The full 14-factor report shows <strong>Commercial Roof Density, Permit Speeds, and Competitor Saturation</strong>. Be ready before the next storm hits.";
+  } else if (severity === 'MODERATE' || severity === 'CRITICAL') {
+    boxStyle = 'background: rgba(255, 82, 82, 0.08); border: 1px solid var(--red);';
+    titleColor = 'var(--red)';
+    ctaHeadline = "🚨 STORM DETECTED. BUT DO YOU HAVE PROFIT?";
+    ctaMessage = "You have weather. But weather alone doesn't pay. The other 11 factors (Roof Age, Material Vulnerability, Permit Delays, Competition) dictate whether you make money or lose your shirt. Unlock the full report to see if this storm is a goldmine or a trap.";
+  }
+
+  const unlockBtn = `
+    <div style="${boxStyle} border-radius: 6px; padding: 24px; margin-top: 16px; text-align: left;">
+      <h4 style="color: ${titleColor}; font-size: 18px; font-weight: 900; margin-bottom: 12px;">${ctaHeadline}</h4>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6;">
+        ${ctaMessage}
+      </p>
+      <div style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+        <p style="font-size: 13px; color: var(--text-dim); margin: 0;">
+          <strong>Why do 90% of CAT deployments fail?</strong> They deploy on weather data alone. They ignore building age, permit latency, and local competition. Don't be one of them.
+        </p>
       </div>
-      <div class="mono" style="font-size:11px;color:var(--text-detail);text-align:right;">${esc(data.generated_at || '')}</div>
-    </div>
-    <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
-      Showing <strong>${data.preview_count}</strong> of <strong>${data.preview_count + data.locked_count}</strong> factors. No overall verdict is issued from the free preview.
-    </p>
-    <table>
-      <tr><th>Factor</th><th>Value</th><th>Status</th></tr>
-      ${rows}
-    </table>
-    <div class="warn-box" style="margin-top:16px;">
-      <div class="warn-title">⚠️ ${data.locked_count} Factors Still Locked</div>
-      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">${esc(data.loss_aversion && data.loss_aversion.headline || '')}</p>
-      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-top:8px;">${esc(data.loss_aversion && data.loss_aversion.message || '')}</p>
-    </div>
-    ${unlockBtn}
-    <button class="btn-sec" onclick="backToTriage()">← New Search</button>`;
-}
+      <button class="btn" style="width: 100%;" onclick="checkPreflight()">🔓 Unlock Full 14-Factor Report — ${esc(unlockPrice)}</button>
+    </div>`;
 async function checkPreflight() {
   // FAST TRACK FOR ADMIN
   if (sessionStorage.getItem('optima_admin_ip_bypass') === 'true') {
