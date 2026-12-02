@@ -617,16 +617,14 @@ async function submitPurchase() {
     document.getElementById('sidebar-tier').textContent = 'CAT Per-Zone';
 
     // 3. Log the payment
-    const pr = await apiPost({
+        const pr = await apiPost({
       action: 'logPayment',
       client_id: S.client.client_id,
-      service: 'CAT', 
-      tier: 'per_zone',
-      zone_zip: S.zip, 
-      intent: S.intent,
-      method: S.payMethod, 
-      reference: '',
-      ip_address: ip // <--- Sending the IP here
+      service: 'CAT', tier: 'per_zone',
+      zone_zip: S.zip, intent: S.intent,
+      method: S.payMethod, reference: '',
+      ip_address: ip,
+      admin_bypass: sessionStorage.getItem('optima_admin_ip_bypass') === 'true' // <--- ADD THIS LINE
     });
     
     if (!pr.success) throw new Error(pr.error || 'Payment logging failed');
