@@ -121,61 +121,60 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
     </div>
   </section>
   <!-- CAT INTELLIGENCE -->
-    <section id="tab-cat" class="tab">
+      <!-- CAT INTELLIGENCE -->
+    <!-- CAT INTELLIGENCE -->
+  <section id="tab-cat" class="tab">
     <div id="cat-header">
       <h1>CAT Intelligence</h1>
       <p class="lead">Enter a ZIP and intent. Free preview returns only verified weather intelligence — never simulated.</p>
     </div>
-        
+
     <div id="stage-triage" class="card">
-      <form id="triage-form">
-        <div class="form-row">
-          <div class="form-group"><label>Target ZIP</label><input id="frm-zip" pattern="\d{5}" maxlength="5" placeholder="75062" required></div>
+      <form id="unified-form">
+        
+        <!-- SINGLE SEARCH -->
+        <div class="form-row" style="grid-template-columns: 2fr 1fr;">
+          <div class="form-group"><label>Target ZIP</label><input id="frm-zip" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
           <div class="form-group"><label>Intent</label>
-            <select id="frm-intent" required>
+            <select id="frm-intent">
               <option value="MAX_CASH">Maximum Gross Cash</option>
               <option value="MAX_ROI">Maximum Net ROI</option>
             </select>
           </div>
         </div>
-        <div class="form-group">
-  <label>Work Email (Required)</label>
-  <input id="frm-email" type="email" placeholder="you@company.com" required>
-</div>
-  <div class="form-group"><label>Phone Number (Required)</label><input id="frm-phone" type="tel" placeholder="(555) 123-4567" required></div>      
-        <button type="submit" class="btn" id="btn-triage" style="margin-top:8px;">⚡ Run Free Preview</button>
+
+        <div style="text-align:center; margin: 10px 0; color: var(--text-dim); font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: bold;">— OR —</div>
+
+        <!-- COMPARE SEARCH -->
+        <div class="section-label" style="margin-bottom:8px;">Compare Zones</div>
+        <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="form-group"><label>ZIP Code A</label><input id="cmp-zip-a" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
+          <div class="form-group"><label>ZIP Code B</label><input id="cmp-zip-b" pattern="\d{5}" maxlength="5" placeholder="76102"></div>
+          <div class="form-group"><label>Intent</label>
+            <select id="cmp-intent">
+              <option value="MAX_CASH">Maximum Gross Cash</option>
+              <option value="MAX_ROI">Maximum Net ROI</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- CONTACT INFO -->
+        <div class="form-row" style="margin-top:10px;">
+          <div class="form-group"><label>Work Email (Required)</label><input id="frm-email" type="email" placeholder="you@company.com"></div>
+          <div class="form-group"><label>Phone Number (Required)</label><input id="frm-phone" type="tel" placeholder="(555) 123-4567"></div>
+        </div>
+
+        <div id="triage-error"></div>
+        <button type="submit" class="btn" id="btn-submit" style="margin-top:8px;">⚡ Run Free Preview / Compare Zones</button>
       </form>
-      <div id="triage-error"></div>
     </div>
 
-    <div id="compare-stage" class="card" style="border-top:4px solid var(--blue); margin-top:20px;">
-      <h3 class="section-label" style="color:var(--blue);">Compare Two Paid Zones</h3>
-      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">You must have purchased the Full 14-Factor report for both ZIPs to compare them.</p>
-      <div class="form-row">
-        <div class="form-group"><label>ZIP Code A</label><input id="cmp-zip-a" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
-        <div class="form-group"><label>ZIP Code B</label><input id="cmp-zip-b" pattern="\d{5}" maxlength="5" placeholder="76102"></div>
-      </div>
-      <button class="btn btn-blue" onclick="runComparison()">⚖️ Compare Zones</button>
-      <div id="cmp-result" style="margin-top:16px;"></div>
-    </div>
-      
     <div id="stage-preview" class="card" style="display:none;border-top:4px solid var(--amber);"><div id="preview-body"></div></div>
     <div id="stage-preflight" class="card" style="display:none;border-top:4px solid var(--amber);"><div id="preflight-body"></div></div>
     <div id="stage-purchase" class="card" style="display:none;border-top:4px solid var(--green);"><div id="purchase-body"></div></div>
     <div id="stage-verify" class="card" style="display:none;border-top:4px solid var(--amber);"><div id="verify-body"></div></div>
     <div id="stage-report" class="card" style="display:none;border-top:4px solid var(--green);"><div id="report-body"></div></div>
-    <div id="compare-stage" class="card" style="display:none; border-top:4px solid var(--blue); margin-top:20px;">
-      <h3 class="section-label" style="color:var(--blue);">Compare Two Paid Zones</h3>
-      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">You must have purchased the Full 14-Factor report for both ZIPs to compare them.</p>
-      <div class="form-row">
-        <div class="form-group"><label>ZIP Code A</label><input id="cmp-zip-a" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
-        <div class="form-group"><label>ZIP Code B</label><input id="cmp-zip-b" pattern="\d{5}" maxlength="5" placeholder="76102"></div>
-      </div>
-      <button class="btn btn-blue" onclick="runComparison()">⚖️ Compare Zones</button>
-      <div id="cmp-result" style="margin-top:16px;"></div>
-    </div>  
-    </section>
-  
+  </section>  
   <!-- STORM AUDIT -->
   <section id="tab-storm" class="tab">
     <h1>Storm Audit</h1>
@@ -340,40 +339,65 @@ function showErr(containerId, msg) {
 function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ---------- Triage ---------- */
-document.getElementById('triage-form').addEventListener('submit', async (e) => {
+document.getElementById('unified-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   document.getElementById('triage-error').innerHTML = '';
-  S.zip = document.getElementById('frm-zip').value.trim();
-  S.intent = document.getElementById('frm-intent').value;
+  const btn = document.getElementById('btn-submit');
   
-  // NEW: Save these to the global state so we can use them on the payment screen
-  S.triageEmail = document.getElementById('frm-email').value.trim();
-  S.triagePhone = document.getElementById('frm-phone').value.trim();
-  
-  const email = S.triageEmail;
-  const phone = S.triagePhone;
-  
-  const btn = document.getElementById('btn-triage');
+  const zipSingle = document.getElementById('frm-zip').value.trim();
+  const zipA = document.getElementById('cmp-zip-a').value.trim();
+  const zipB = document.getElementById('cmp-zip-b').value.trim();
+  const email = document.getElementById('frm-email').value.trim();
+  const phone = document.getElementById('frm-phone').value.trim();
+
+  // Admin validation bypass
+  const isAdmin = sessionStorage.getItem('optima_admin_ip_bypass') === 'true';
+  if (!isAdmin && (!email || !phone)) {
+    showErr('triage-error', 'Email and Phone are required.');
+    return;
+  }
+
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>Pulling live NOAA data...';
+  btn.innerHTML = '<span class="spinner"></span>Analyzing...';
 
   try {
     let ip = '';
-    try {
-      const ipRes = await fetch('https://api.ipify.org?format=json');
-      const ipData = await ipRes.json();
-      ip = ipData.ip;
-    } catch (err) { console.log("IP fetch failed", err); }
+    try { const ipRes = await fetch('https://api.ipify.org?format=json'); const ipData = await ipRes.json(); ip = ipData.ip; } catch(err) {}
 
-    const r = await apiGet('runTriage', { zip: S.zip, intent: S.intent, email, phone, ip_address: ip });
-    if (!r.success) throw new Error(r.error || 'Triage failed');
-    S.previewData = r.data;
-    renderPreview(r.data);
+    if (zipA && zipB) {
+      // COMPARE MODE
+      S.mode = 'COMPARE';
+      S.zip = zipA; 
+      S.zipB = zipB;
+      S.intent = document.getElementById('cmp-intent').value;
+      S.triageEmail = email;
+      S.triagePhone = phone;
+
+      const r = await apiGet('compareZones', { zip_a: zipA, zip_b: zipB, email, phone, ip_address: ip });
+      if (!r.success) throw new Error(r.error || 'Comparison failed');
+      renderComparison(r.data);
+      
+    } else if (zipSingle) {
+      // SINGLE MODE
+      S.mode = 'SINGLE';
+      S.zip = zipSingle;
+      S.zipB = null;
+      S.intent = document.getElementById('frm-intent').value;
+      S.triageEmail = email;
+      S.triagePhone = phone;
+
+      const r = await apiGet('runTriage', { zip: zipSingle, intent: S.intent, email, phone, ip_address: ip });
+      if (!r.success) throw new Error(r.error || 'Triage failed');
+      renderPreview(r.data);
+      
+    } else {
+      throw new Error('Please enter a Target ZIP or two ZIPs to compare.');
+    }
   } catch (err) {
     showErr('triage-error', err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = '⚡ Run Free Preview';
+    btn.textContent = '⚡ Run Free Preview / Compare Zones';
   }
 });
 function renderPreview(data) {
@@ -472,6 +496,41 @@ function renderPreview(data) {
     ${unlockBtn}
     <button class="btn-sec" onclick="backToTriage()">← New Search</button>`;
 }
+  function renderPurchaseForm() {
+  const body = document.getElementById('purchase-body');
+  
+  let price = '$7,000';
+  let label = 'Unlock Full 14-Factor CAT Intelligence (Single Zone)';
+  
+  if (S.mode === 'COMPARE') {
+    price = '$14,000';
+    label = 'Unlock Full 14-Factor Comparison (Dual Zone)';
+  }
+
+  let bankHtml = ''; // ... (keep your existing bank html code)
+  
+  // Update the rest of the form to use the dynamic price and label
+  body.innerHTML = `
+    <h3 class="section-label" style="color:var(--green);">${esc(label)} — ${esc(price)}</h3>
+    <p style="font-size:13px;color:var(--text-muted);margin:8px 0 16px;">Enter your business details below. Your payment will be manually verified within 2 business hours.</p>
+    <!-- ... rest of the form fields ... -->
+    async function submitPurchase() {
+  // ... existing code ...
+  
+    const pr = await apiPost({
+      action: 'logPayment',
+      client_id: S.client.client_id,
+      service: 'CAT', 
+      tier: S.mode === 'COMPARE' ? 'compare_2_zones' : 'per_zone', // <--- DYNAMIC TIER
+      zone_zip: S.zip, 
+      zone_zip_b: S.zipB || '', // <--- PASS THE SECOND ZIP
+      intent: S.intent,
+      method: S.payMethod, 
+      reference: '',
+      ip_address: ip,
+      admin_bypass: sessionStorage.getItem('optima_admin_ip_bypass') === 'true'
+    });
+  
 async function checkPreflight() {
   // FAST TRACK FOR ADMIN
   if (sessionStorage.getItem('optima_admin_ip_bypass') === 'true') {
