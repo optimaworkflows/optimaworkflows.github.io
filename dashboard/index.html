@@ -165,7 +165,7 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
         </div>
 
         <div id="triage-error"></div>
-        <button type="submit" class="btn" id="btn-submit" style="margin-top:8px;">⚡ Run Free Preview / Compare Zones</button>
+        <button type="submit" class="btn" id="btn-submit" style="margin-top:8px;">⚡ Run Free Preview / ⚖️ Compare Zones</button>
       </form>
     </div>
 
@@ -394,7 +394,7 @@ document.getElementById('unified-form').addEventListener('submit', async (e) => 
     showErr('triage-error', err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = '⚡ Run Free Preview / Compare Zones';
+    btn.textContent = '⚡ Run Free Preview / ⚖️ Compare Zones';
   }
 });
 function renderPreview(data) {
