@@ -1151,70 +1151,83 @@ async function runComparison() {
   const zipA = document.getElementById('cmp-zip-a').value.trim();
   const zipB = document.getElementById('cmp-zip-b').value.trim();
   const out = document.getElementById('cmp-result');
-  
+
   if (!zipA || !zipB) {
     out.innerHTML = '<div class="err-box">Enter two valid ZIP codes.</div>';
     return;
   }
 
-  out.innerHTML = '<p><span class="spinner"></span>Comparing data...</p>';
+  out.innerHTML = '<p style="font-size:13px;"><span class="spinner"></span>Analyzing both zones against live data... (This may take 20-30 seconds)</p>';
 
   try {
-    // If Admin bypass is active, we pass a dummy client_id for testing
-    const isAdmin = sessionStorage.getItem('optima_admin_ip_bypass') === 'true';
-    const clientId = S.client ? S.client.client_id : (isAdmin ? 'TEST_CLIENT' : '');
-
-    const r = await apiGet('compareZips', {
-      client_id: clientId,
-      zip_a: zipA,
-      zip_b: zipB
-    });
-
-    // HANDLE PAYMENT REQUIRED ERROR
-    if (!r.success && r.requires_payment) {
-      const payBtnHtml = r.requires_payment.map(zip => `
-        <button class="btn btn-amber" style="margin-top: 8px; width: 100%;" onclick="document.getElementById('frm-zip').value='${zip}'; backToTriage();">
-          Purchase Report for ZIP ${zip} — $7,000
-        </button>
-      `).join('');
-
-      out.innerHTML = `
-        <div class="warn-box" style="border-color: var(--amber);">
-          <div class="warn-title">⚠️ Payment Required</div>
-          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">${esc(r.message)}</p>
-          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
-            To unlock the side-by-side comparison and capital allocation matrix, you must purchase the full 14-factor report for both target zones.
-          </p>
-          ${payBtnHtml}
-        </div>`;
-      return;
-    }
-
+    // apiGet automatically includes the Admin Key if you are logged in
+    const r = await apiGet('compareZones', { zip_a: zipA, zip_b: zipB });
+    
     if (!r.success) throw new Error(r.error || 'Comparison failed');
 
-    const a = r.comparison.zip_a;
-    const b = r.comparison.zip_b;
-
-    // ... rest of the rendering logic remains the same
-    const rows = a.factors.map((fa, i) => {
-      const fb = b.factors[i] || {};
+    // Build the HTML for the comparison table
+    const buildRow = (fA, fB) => {
+      const statusA = fA && fA.score !== null ? fA.score : '—';
+      const statusB = fB && fB.score !== null ? fB.score : '—';
+      
+      // Determine winner (higher score is better, except for risk factors)
+      let winnerA = false, winnerB = false;
+      if (fA && fB && fA.score !== null && fB.score !== null) {
+        if (fA.score > fB.score) winnerA = true;
+        else if (fB.score > fA.score) winnerB = true;
+      }
+      
       return `
         <tr>
-          <td><strong>${esc(fa.label)}</strong></td>
-          <td>${fa.value} <span style="font-size:10px;">${esc(fa.unit || '')}</span></td>
-          <td>${fb.value} <span style="font-size:10px;">${esc(fb.unit || '')}</span></td>
+          <td><strong>${esc(fA.label)}</strong></td>
+          <td class="${winnerA ? 'bg-green' : ''}" style="font-family:'IBM Plex Mono'; padding:8px;">${fA.value || '—'} ${esc(fA.unit)}</td>
+          <td class="${winnerB ? 'bg-green' : ''}" style="font-family:'IBM Plex Mono'; padding:8px;">${fB.value || '—'} ${esc(fB.unit)}</td>
         </tr>`;
-    }).join('');
+    };
+
+    let rowsHtml = '';
+    const factorsA = r.zip_a.factors || {};
+    const factorsB = r.zip_b.factors || {};
+
+    // Loop through all 14 factors to build rows
+    const factorIds = ['hail','wind','rain','envelope_age','material_grid','envelope_density','permit_latency','code_rigidity','coverage_economics','labor','competitor_saturation','zone_disaster_frequency','historical_outcome','cash_conversion'];
+    
+    factorIds.forEach(id => {
+      if (factorsA[id] || factorsB[id]) {
+         rowsHtml += buildRow(factorsA[id] || {label: id}, factorsB[id] || {label: id});
+      }
+    });
+
+    const scoreA = r.zip_a.score === null ? 'PENDING' : r.zip_a.score;
+    const scoreB = r.zip_b.score === null ? 'PENDING' : r.zip_b.score;
+    const verdictA = r.zip_a.verdict || 'N/A';
+    const verdictB = r.zip_b.verdict || 'N/A';
 
     out.innerHTML = `
-      <div class="info-box" style="margin-bottom:12px;">
-        <strong>${esc(zipA)}:</strong> Score ${a.score} (${a.verdict}) vs 
-        <strong>${esc(zipB)}:</strong> Score ${b.score} (${b.verdict})
-      </div>
-      <table>
-        <tr><th>Factor</th><th>ZIP ${esc(zipA)}</th><th>ZIP ${esc(zipB)}</th></tr>
-        ${rows}
-      </table>`;
+      <div style="overflow-x:auto; margin-top:16px;">
+        <table style="width:100%; text-align:left; border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th>Factor</th>
+              <th>Zone A: ${esc(r.zip_a.city)} (${esc(zipA)})</th>
+              <th>Zone B: ${esc(r.zip_b.city)} (${esc(zipB)})</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            <tr style="border-top:2px solid var(--border-hairline); font-weight:bold; font-size:15px;">
+              <td style="padding:12px 8px;">FINAL SCORE</td>
+              <td style="padding:12px 8px; color:var(--green);">${scoreA}</td>
+              <td style="padding:12px 8px; color:var(--green);">${scoreB}</td>
+            </tr>
+            <tr style="font-weight:bold; font-size:15px;">
+              <td style="padding:8px;">VERDICT</td>
+              <td style="padding:8px; color:var(--amber);">${esc(verdictA)}</td>
+              <td style="padding:8px; color:var(--amber);">${esc(verdictB)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>`;
   } catch (err) {
     out.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
   }
