@@ -350,7 +350,6 @@ document.getElementById('unified-form').addEventListener('submit', async (e) => 
   const email = document.getElementById('frm-email').value.trim();
   const phone = document.getElementById('frm-phone').value.trim();
 
-  // Admin validation bypass
   const isAdmin = sessionStorage.getItem('optima_admin_ip_bypass') === 'true';
   if (!isAdmin && (!email || !phone)) {
     showErr('triage-error', 'Email and Phone are required.');
@@ -365,7 +364,6 @@ document.getElementById('unified-form').addEventListener('submit', async (e) => 
     try { const ipRes = await fetch('https://api.ipify.org?format=json'); const ipData = await ipRes.json(); ip = ipData.ip; } catch(err) {}
 
     if (zipA && zipB) {
-      // COMPARE MODE
       S.mode = 'COMPARE';
       S.zip = zipA; 
       S.zipB = zipB;
@@ -378,7 +376,6 @@ document.getElementById('unified-form').addEventListener('submit', async (e) => 
       renderComparison(r.data);
       
     } else if (zipSingle) {
-      // SINGLE MODE
       S.mode = 'SINGLE';
       S.zip = zipSingle;
       S.zipB = null;
@@ -402,7 +399,8 @@ document.getElementById('unified-form').addEventListener('submit', async (e) => 
 });
 function renderPreview(data) {
   ['stage-triage','stage-preflight','stage-purchase','stage-verify','stage-report'].forEach(id => {
-    document.getElementById(id).style.display = 'none';
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
   });
   document.getElementById('stage-preview').style.display = 'block';
   const body = document.getElementById('preview-body');
@@ -423,54 +421,50 @@ function renderPreview(data) {
   }
 
   const factors = data.factors || [];
-  const rows = factors.map(f => `
+  const rows = factors.map(f => {
+    const val = f.value !== null && f.value !== undefined ? esc(String(f.value)) : '—';
+    return `
     <tr>
       <td><strong>${esc(f.label)}</strong><br><span style="font-size:11px;color:var(--text-detail);">${esc(f.summary || '')}</span></td>
-      <td>${f.value !== null && f.value !== undefined ? esc(String(f.value)) : '—'} <span style="color:var(--text-detail);font-size:10px;">${esc(f.unit || '')}</span></td>
+      <td>${val} <span style="color:var(--text-detail);font-size:10px;">${esc(f.unit || '')}</span></td>
       <td><span class="badge ${f.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${esc(f.data_status || '')}</span></td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
 
-  const unlockPrice = data.unlock && data.unlock.price_usd
-    ? '$' + Number(data.unlock.price_usd).toLocaleString()
-    : 'Full Report';
+  const unlockPrice = data.unlock && data.unlock.price_usd ? '$' + Number(data.unlock.price_usd).toLocaleString() : 'Full Report';
+  const unlockLabel = data.unlock && data.unlock.label ? data.unlock.label : 'Unlock Full Report';
+  const readyBadge = data.purchase_ready ? '<span class="badge bg-green">Zone Verified</span>' : '<span class="badge bg-amber">Unverified</span>';
   
-  const readyBadge = data.purchase_ready
-    ? '<span class="badge bg-green">Zone Verified</span>'
-    : '<span class="badge bg-amber">Unverified</span>';
-
-  // Get the Severity Status directly from the backend
   const severity = data.severity_status || 'NO_EVENT';
-
-  // Style the advisory box based on severity
+  const severityTitle = data.severity_title || 'Deployment Advisory';
+  const severityMsg = data.severity_message || '';
+  
   let boxStyle = '';
   let titleColor = '';
-  let ctaHeadline = '';
-  let ctaMessage = '';
 
-  if (severity === 'NO_EVENT' || severity === 'LOW') {
+  if (severity === 'NO_EVENT') {
+    boxStyle = 'background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-hairline);';
+    titleColor = 'var(--text-muted)';
+  } else if (severity === 'LOW') {
     boxStyle = 'background: rgba(64, 196, 255, 0.05); border: 1px solid var(--blue);';
     titleColor = 'var(--blue)';
-    ctaHeadline = "🛑 NO STORM TODAY. DON'T MOBILIZE YET.";
-    ctaMessage = "But don't ignore this zone. When the next storm hits, will you be the first one there? The free preview only shows weather. The full 14-factor report shows <strong>Commercial Roof Density, Permit Speeds, and Competitor Saturation</strong>. Be ready before the next storm hits.";
-  } else if (severity === 'MODERATE' || severity === 'CRITICAL') {
+  } else if (severity === 'MODERATE') {
+    boxStyle = 'background: rgba(255, 184, 0, 0.08); border: 1px solid var(--amber);';
+    titleColor = 'var(--amber)';
+  } else if (severity === 'CRITICAL') {
     boxStyle = 'background: rgba(255, 82, 82, 0.08); border: 1px solid var(--red);';
     titleColor = 'var(--red)';
-    ctaHeadline = "🚨 STORM DETECTED. BUT DO YOU HAVE PROFIT?";
-    ctaMessage = "You have weather. But weather alone doesn't pay. The other 11 factors (Roof Age, Material Vulnerability, Permit Delays, Competition) dictate whether you make money or lose your shirt. Unlock the full report to see if this storm is a goldmine or a trap.";
   }
 
   const unlockBtn = `
-    <div style="${boxStyle} border-radius: 6px; padding: 24px; margin-top: 16px; text-align: left;">
-      <h4 style="color: ${titleColor}; font-size: 18px; font-weight: 900; margin-bottom: 12px;">${ctaHeadline}</h4>
-      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6;">
-        ${ctaMessage}
+    <div style="${boxStyle} border-radius: 6px; padding: 20px; margin-top: 16px; text-align: center;">
+      <h4 style="color: ${titleColor}; font-size: 18px; font-weight: 900; margin-bottom: 8px;">${severityTitle}</h4>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6;">${severityMsg}</p>
+      <p style="font-size: 13px; color: var(--text-dim); margin-bottom: 16px; line-height: 1.6; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px;">
+        <strong>Want to know if this event translates to profit?</strong><br>
+        The full 14-factor report calculates roof age, material vulnerability, permit speeds, and competitor saturation for this specific ZIP code.
       </p>
-      <div style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 6px; margin-bottom: 16px;">
-        <p style="font-size: 13px; color: var(--text-dim); margin: 0;">
-          <strong>Why do 90% of CAT deployments fail?</strong> They decide deployment only on weather data & gut feel. They ignore building age, permit latency, and local competition. Don't be one of them.
-        </p>
-      </div>
-      <button class="btn" style="width: 100%;" onclick="checkPreflight()">🔓 Unlock Full 14-Factor Report — ${esc(unlockPrice)}</button>
+      <button class="btn" onclick="checkPreflight()">🔓 ${esc(unlockLabel)} — ${esc(unlockPrice)}</button>
     </div>`;
 
   body.innerHTML = `
@@ -495,6 +489,72 @@ function renderPreview(data) {
     </div>
     ${unlockBtn}
     <button class="btn-sec" onclick="backToTriage()">← New Search</button>`;
+}
+
+function renderComparison(data) {
+  hideAllStages();
+  document.getElementById('stage-preview').style.display = 'block';
+  const body = document.getElementById('preview-body');
+
+  const factorsA = data.zip_a.factors || {};
+  const factorsB = data.zip_b.factors || {};
+  const freeFactors = ['hail', 'wind', 'rain'];
+  
+  const buildRow = (fA, fB) => {
+    const valA = fA && fA.value !== null ? `${fA.value} ${esc(fA.unit)}` : 'N/A';
+    const valB = fB && fB.value !== null ? `${fB.value} ${esc(fB.unit)}` : 'N/A';
+    return `
+      <tr>
+        <td><strong>${esc(fA.label)}</strong></td>
+        <td style="font-family:'IBM Plex Mono';">${valA}</td>
+        <td style="font-family:'IBM Plex Mono';">${valB}</td>
+      </tr>`;
+  };
+
+  let rowsHtml = '';
+  freeFactors.forEach(id => {
+    if (factorsA[id] || factorsB[id]) {
+        rowsHtml += buildRow(factorsA[id] || {label: id}, factorsB[id] || {label: id});
+    }
+  });
+
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;flex-wrap:wrap;">
+      <div>
+        <div class="section-label" style="margin:0;">Zone Comparison</div>
+        <div style="margin-top:8px;"><span class="badge bg-blue">Free Preview</span></div>
+      </div>
+    </div>
+    
+    <table style="width:100%; text-align:left; border-collapse:collapse; margin-bottom: 20px;">
+      <thead>
+        <tr>
+          <th>Factor</th>
+          <th>${esc(data.zip_a.city)} (${esc(data.zip_a.zip)})</th>
+          <th>${esc(data.zip_b.city)} (${esc(data.zip_b.zip)})</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+      </tbody>
+    </table>
+
+    <div class="warn-box" style="margin-top:16px; border-color: var(--amber);">
+      <div class="warn-title" style="color: var(--amber);">⚠️ 11 Factors Still Locked per Zone</div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">You are only seeing the 3 weather factors. To see the full 14-factor comparison (including Density, Competitor Saturation, and CRM Win Rates), unlock the Full Dual-Zone Report.</p>
+    </div>
+
+    <button class="btn btn-blue" style="margin-top:16px;" onclick="showComparisonPurchase('${esc(data.zip_a.zip)}', '${esc(data.zip_b.zip)}')">
+      🔒 Unlock Full 14-Factor Comparison — $14,000
+    </button>
+    <button class="btn-sec" onclick="backToTriage()">← New Search</button>`;
+}
+
+function showComparisonPurchase(zipA, zipB) {
+  S.mode = 'COMPARE';
+  S.zip = zipA;
+  S.zipB = zipB;
+  showPurchaseStage();
 }
   function renderPurchaseForm() {
   const body = document.getElementById('purchase-body');
