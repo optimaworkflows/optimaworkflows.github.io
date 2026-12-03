@@ -574,23 +574,7 @@ function showComparisonPurchase(zipA, zipB) {
     <h3 class="section-label" style="color:var(--green);">${esc(label)} — ${esc(price)}</h3>
     <p style="font-size:13px;color:var(--text-muted);margin:8px 0 16px;">Enter your business details below. Your payment will be manually verified within 2 business hours.</p>
     <!-- ... rest of the form fields ... -->
-    async function submitPurchase() {
-  // ... existing code ...
-  
-    const pr = await apiPost({
-      action: 'logPayment',
-      client_id: S.client.client_id,
-      service: 'CAT', 
-      tier: S.mode === 'COMPARE' ? 'compare_2_zones' : 'per_zone', // <--- DYNAMIC TIER
-      zone_zip: S.zip, 
-      zone_zip_b: S.zipB || '', // <--- PASS THE SECOND ZIP
-      intent: S.intent,
-      method: S.payMethod, 
-      reference: '',
-      ip_address: ip,
-      admin_bypass: sessionStorage.getItem('optima_admin_ip_bypass') === 'true'
-    });
-  
+      
 async function checkPreflight() {
   // FAST TRACK FOR ADMIN
   if (sessionStorage.getItem('optima_admin_ip_bypass') === 'true') {
@@ -764,7 +748,7 @@ async function submitPurchase() {
       email: email, 
       phone: phone, 
       services_owned: 'cat', 
-      tier: 'per_zone',
+      tier: S.mode === 'COMPARE' ? 'compare_2_zones' : 'per_zone',
       payment_method: S.payMethod.toLowerCase()
     });
     
@@ -775,17 +759,21 @@ async function submitPurchase() {
     
     S.client = cr.client;
     document.getElementById('sidebar-name').textContent = business;
-    document.getElementById('sidebar-tier').textContent = 'CAT Per-Zone';
+    document.getElementById('sidebar-tier').textContent = S.mode === 'COMPARE' ? 'CAT Compare (2 Zones)' : 'CAT Per-Zone';
 
     // 3. Log the payment
-        const pr = await apiPost({
+    const pr = await apiPost({
       action: 'logPayment',
       client_id: S.client.client_id,
-      service: 'CAT', tier: 'per_zone',
-      zone_zip: S.zip, intent: S.intent,
-      method: S.payMethod, reference: '',
+      service: 'CAT', 
+      tier: S.mode === 'COMPARE' ? 'compare_2_zones' : 'per_zone', // <--- DYNAMIC TIER
+      zone_zip: S.zip, 
+      zone_zip_b: S.zipB || '', // <--- PASS THE SECOND ZIP
+      intent: S.intent,
+      method: S.payMethod, 
+      reference: '',
       ip_address: ip,
-      admin_bypass: sessionStorage.getItem('optima_admin_ip_bypass') === 'true' // <--- ADD THIS LINE
+      admin_bypass: sessionStorage.getItem('optima_admin_ip_bypass') === 'true'
     });
     
     if (!pr.success) throw new Error(pr.error || 'Payment logging failed');
