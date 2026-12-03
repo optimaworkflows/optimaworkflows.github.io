@@ -556,25 +556,7 @@ function showComparisonPurchase(zipA, zipB) {
   S.zipB = zipB;
   showPurchaseStage();
 }
-  function renderPurchaseForm() {
-  const body = document.getElementById('purchase-body');
-  
-  let price = '$7,000';
-  let label = 'Unlock Full 14-Factor CAT Intelligence (Single Zone)';
-  
-  if (S.mode === 'COMPARE') {
-    price = '$14,000';
-    label = 'Unlock Full 14-Factor Comparison (Dual Zone)';
-  }
-
-  let bankHtml = ''; // ... (keep your existing bank html code)
-  
-  // Update the rest of the form to use the dynamic price and label
-  body.innerHTML = `
-    <h3 class="section-label" style="color:var(--green);">${esc(label)} — ${esc(price)}</h3>
-    <p style="font-size:13px;color:var(--text-muted);margin:8px 0 16px;">Enter your business details below. Your payment will be manually verified within 2 business hours.</p>
-    <!-- ... rest of the form fields ... -->
-      
+        
 async function checkPreflight() {
   // FAST TRACK FOR ADMIN
   if (sessionStorage.getItem('optima_admin_ip_bypass') === 'true') {
