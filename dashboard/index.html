@@ -623,21 +623,27 @@ async function showPurchaseStage() {
   
   const stage = document.getElementById('stage-purchase');
   stage.style.display = 'block';
-  
-  // THE FIX: Wait 100ms for the DOM to render, then scroll smoothly
-  setTimeout(() => {
-    stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 100);
 
   try {
     const r = await apiGet('getPaymentDetails');
     S.paymentDetails = r.details || null;
     renderPurchaseForm();
+    
+    // THE FIX: Target the main scrollable viewport and scroll to the new element
+    setTimeout(() => {
+      const mainViewport = document.querySelector('.main');
+      if (mainViewport && stage) {
+        mainViewport.scrollTo({
+          top: stage.offsetTop - 20,
+          behavior: 'smooth'
+        });
+      }
+    }, 150); // Small delay to ensure DOM is painted
+
   } catch (err) {
     body.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
   }
 }
-
 function renderPurchaseForm() {
   const body = document.getElementById('purchase-body');
   
@@ -923,11 +929,10 @@ function renderFullComparison(reportA, reportB) {
   const factorsA = reportA.factors || [];
   const factorsB = reportB.factors || [];
   
-  // Create a map of factors for Zone B for easy lookup
   const mapB = {};
   factorsB.forEach(f => { mapB[f.id] = f; });
 
-  // Helper to determine badge color based on verdict
+  // Helper to determine badge color
   const getVerdictBadge = (verdict) => {
     if (!verdict) return 'bg-red';
     const v = String(verdict).toUpperCase();
@@ -941,12 +946,9 @@ function renderFullComparison(reportA, reportB) {
 
   const rows = factorsA.map(fA => {
     const fB = mapB[fA.id] || {};
-    
-    // Format values, default to '—' if null
     const valA = fA.value !== null && fA.value !== undefined ? `${fA.value} ${fA.unit || ''}` : '—';
     const valB = fB.value !== null && fB.value !== undefined ? `${fB.value} ${fB.unit || ''}` : '—';
     
-    // Badge for individual factor status
     const statusBadgeA = `<span class="badge ${fA.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${fA.data_status}</span>`;
     const statusBadgeB = `<span class="badge ${fB.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${fB.data_status}</span>`;
 
@@ -982,7 +984,7 @@ function renderFullComparison(reportA, reportB) {
     <div class="info-box" style="margin-top:8px;">
       <strong>Zone B Guidance:</strong><br>${esc(reportB.guidance)}
     </div>
-    <button class="btn-sec" style="margin-top:16px;" onclick="backToTriage()">← New Search</button>
+    <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">Disclaimer: CAT Intelligence uses current zone-level operational intelligence and recorded historical outcomes. It does not represent a property inspection or guarantee a financial result. The final deployment decision always rests with your roofing company.</p>
   `;
 }
 function showHistoricalBaseline(reportToken) {
