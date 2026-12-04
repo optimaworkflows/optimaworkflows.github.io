@@ -495,61 +495,70 @@ function renderComparison(data) {
   hideAllStages();
   document.getElementById('stage-preview').style.display = 'block';
   const body = document.getElementById('preview-body');
-
-  const factorsA = data.zip_a.factors || {};
-  const factorsB = data.zip_b.factors || {};
-  const freeFactors = ['hail', 'wind', 'rain'];
   
-  const buildRow = (fA, fB) => {
-    const valA = fA && fA.value !== null ? `${fA.value} ${esc(fA.unit)}` : 'N/A';
-    const valB = fB && fB.value !== null ? `${fB.value} ${esc(fB.unit)}` : 'N/A';
-    return `
-      <tr>
-        <td><strong>${esc(fA.label)}</strong></td>
-        <td style="font-family:'IBM Plex Mono';">${valA}</td>
-        <td style="font-family:'IBM Plex Mono';">${valB}</td>
-      </tr>`;
-  };
-
-  let rowsHtml = '';
-  freeFactors.forEach(id => {
-    if (factorsA[id] || factorsB[id]) {
-        rowsHtml += buildRow(factorsA[id] || {label: id}, factorsB[id] || {label: id});
-    }
-  });
-
-  body.innerHTML = `
-    <div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;flex-wrap:wrap;">
-      <div>
-        <div class="section-label" style="margin:0;">Zone Comparison</div>
-        <div style="margin-top:8px;"><span class="badge bg-blue">Free Preview</span></div>
-      </div>
-    </div>
+  try {
+    // Safe fallbacks in case the backend data is missing
+    const zA = data.zip_a || {};
+    const zB = data.zip_b || {};
+    const factorsA = zA.factors || {};
+    const factorsB = zB.factors || {};
+    const freeFactors = ['hail', 'wind', 'rain'];
     
-    <table style="width:100%; text-align:left; border-collapse:collapse; margin-bottom: 20px;">
-      <thead>
+    const buildRow = (fA, fB) => {
+      const valA = fA && fA.value !== null ? `${fA.value} ${esc(fA.unit)}` : 'N/A';
+      const valB = fB && fB.value !== null ? `${fB.value} ${esc(fB.unit)}` : 'N/A';
+      return `
         <tr>
-          <th>Factor</th>
-          <th>${esc(data.zip_a.city)} (${esc(data.zip_a.zip)})</th>
-          <th>${esc(data.zip_b.city)} (${esc(data.zip_b.zip)})</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rowsHtml}
-      </tbody>
-    </table>
+          <td><strong>${esc(fA.label || 'Factor')}</strong></td>
+          <td style="font-family:'IBM Plex Mono';">${valA}</td>
+          <td style="font-family:'IBM Plex Mono';">${valB}</td>
+        </tr>`;
+    };
 
-    <div class="warn-box" style="margin-top:16px; border-color: var(--amber);">
-      <div class="warn-title" style="color: var(--amber);">⚠️ 11 Factors Still Locked per Zone</div>
-      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">You are only seeing the 3 weather factors. To see the full 14-factor comparison (including Density, Competitor Saturation, and CRM Win Rates), unlock the Full Dual-Zone Report.</p>
-    </div>
+    let rowsHtml = '';
+    freeFactors.forEach(id => {
+      if (factorsA[id] || factorsB[id]) {
+          rowsHtml += buildRow(factorsA[id] || {label: id}, factorsB[id] || {label: id});
+      }
+    });
 
-    <button class="btn btn-blue" style="margin-top:16px;" onclick="showComparisonPurchase('${esc(data.zip_a.zip)}', '${esc(data.zip_b.zip)}')">
-      🔒 Unlock Full 14-Factor Comparison — $14,000
-    </button>
-    <button class="btn-sec" onclick="backToTriage()">← New Search</button>`;
+    body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;flex-wrap:wrap;">
+        <div>
+          <div class="section-label" style="margin:0;">Zone Comparison</div>
+          <div style="margin-top:8px;"><span class="badge bg-blue">Free Preview</span></div>
+        </div>
+      </div>
+      
+      <table style="width:100%; text-align:left; border-collapse:collapse; margin-bottom: 20px;">
+        <thead>
+          <tr>
+            <th>Factor</th>
+            <th>${esc(zA.city || 'Zone A')} (${esc(zA.zip || '')})</th>
+            <th>${esc(zB.city || 'Zone B')} (${esc(zB.zip || '')})</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+
+      <div class="warn-box" style="margin-top:16px; border-color: var(--amber);">
+        <div class="warn-title" style="color: var(--amber);">⚠️ 11 Factors Still Locked per Zone</div>
+        <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">You are only seeing the 3 weather factors. To see the full 14-factor comparison (including Density, Competitor Saturation, and CRM Win Rates), unlock the Full Dual-Zone Report.</p>
+      </div>
+
+      <button class="btn btn-blue" style="margin-top:16px;" onclick="showComparisonPurchase('${esc(zA.zip || '')}', '${esc(zB.zip || '')}')">
+        🔒 Unlock Full 14-Factor Comparison — $14,000
+      </button>
+      <button class="btn-sec" onclick="backToTriage()">← New Search</button>`;
+      
+  } catch (err) {
+    // If it crashes, show the error on screen instead of a black box
+    body.innerHTML = `<div class="err-box">Comparison Render Error: ${esc(err.message)}</div>`;
+    console.error("Render Error:", err);
+  }
 }
-
 function showComparisonPurchase(zipA, zipB) {
   S.mode = 'COMPARE';
   S.zip = zipA;
