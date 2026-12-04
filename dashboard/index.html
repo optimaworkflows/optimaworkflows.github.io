@@ -879,70 +879,83 @@ async function loadFullReport() {
   const body = document.getElementById('report-body');
   body.innerHTML = '<p><span class="spinner"></span>Rendering full report…</p>';
   
-  // Check if the current user is the Admin
   const isAdmin = sessionStorage.getItem('optima_admin_ip_bypass') === 'true';
 
   try {
     const r = await apiGet('getFullReport', {
       zip: S.zip, 
+      zip_b: S.zipB, // Pass the second zip
       report_token: S.reportToken, 
       intent: S.intent,
-      force_report: isAdmin // Send the bypass flag
+      force_report: isAdmin
     });
     
     if (!r.success) throw new Error(r.error || 'Report load failed');
     if (r.data.report_status === 'VERIFYING_LIVE_INTELLIGENCE') {
-      body.innerHTML = `
-        <div class="warn-box"><div class="warn-title">Payment Verified — Report Still Verifying</div>
-        <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">${esc(r.data.message || '')}</p>
-        <p style="font-size:12px;color:var(--text-detail);margin-top:8px;">We only release the full report when all 14 factors verify fresh. Your portal will notify you the moment the report is ready.</p></div>`;
+      // ... (keep existing verifying UI)
       return;
     }
-        const factors = r.data.factors || [];
-    let hasMissingFactors = false;
-
-    const rows = factors.map(f => {
-      if (f.data_status !== 'VERIFIED') hasMissingFactors = true;
-      return `
-      <tr>
-        <td><strong>${esc(f.label)}</strong><br><span style="font-size:11px;color:var(--text-detail);">${esc(f.summary || '')}</span></td>
-        <td>${f.value !== null && f.value !== undefined ? esc(String(f.value)) : '—'} <span style="color:var(--text-detail);font-size:10px;">${esc(f.unit || '')}</span></td>
-        <td><span class="badge ${f.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${esc(f.data_status || '')}</span></td>
-        <td>${f.score !== null && f.score !== undefined ? esc(String(f.score)) : '—'}</td>
-      </tr>`;
-    }).join('');
     
-    const vc = r.data.verdict === 'DEPLOY' ? 'bg-green' : r.data.verdict && r.data.verdict.indexOf('SELECTIVE') >= 0 ? 'bg-amber' : 'bg-red';
-    
-        // Add the refresh button if data is missing
-    const refreshBtnHtml = hasMissingFactors ? `
-      <div style="margin-top: 20px; padding: 20px; border: 1px solid var(--amber); background: rgba(255,184,0,0.05); border-radius: 6px; text-align: center;">
-        <h4 style="color: var(--amber); font-size: 16px; font-weight: 800; margin-bottom: 8px;">⏳ Verifying Live Market Data</h4>
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6;">
-          Some live API feeds were temporarily unavailable. <strong>Your historical baseline data is securely stored.</strong><br><br>
-          Our system is automatically retrying the data fetch in the background. <strong>You will receive an email notification the moment your full 14-factor report is fully verified and ready.</strong>
-        </p>
-        <button class="btn btn-amber" style="width: auto; padding: 10px 20px;" onclick="loadFullReport()">♻ Retry Now</button>
-      </div>` : '';
+    // Check if it's a comparison report
+    if (r.data.mode === 'FULL_COMPARISON' && r.data.zone_b) {
+      renderFullComparison(r.data, r.data.zone_b);
+      return;
+    }
 
-    body.innerHTML = `
-      <div style="border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;">
-        <div class="section-label" style="margin:0;">Full Report — ${esc(r.data.city)}, ${esc(r.data.state)} ${esc(r.data.zip)}</div>
-        <div style="margin-top:8px;"><span class="badge ${vc}">${esc(r.data.verdict || '—')}</span>
-        <span class="mono" style="margin-left:12px;color:var(--text-detail);font-size:12px;">Score: ${esc(String(r.data.score))}</span></div>
-      </div>
-      <table>
-        <tr><th>Factor</th><th>Value</th><th>Status</th><th>Score</th></tr>
-        ${rows}
-      </table>
-      ${r.data.guidance ? `<div class="info-box" style="margin-top:16px; padding: 20px; line-height: 1.8;">${r.data.guidance.split('\n').map(line => `<div style="margin-bottom: 8px;">${esc(line)}</div>`).join('')}</div>` : ''}
-      ${refreshBtnHtml}
-      <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">${esc(r.data.disclaimer || '')}</p>`;
+    // ... (Keep existing single zone rendering logic) ...
   } catch (err) {
     body.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
   }
 }
 
+function renderFullComparison(reportA, reportB) {
+  const body = document.getElementById('report-body');
+  const factorsA = reportA.factors || [];
+  const factorsB = reportB.factors || [];
+  
+  // Create a map of factors for Zone B for easy lookup
+  const mapB = {};
+  factorsB.forEach(f => { mapB[f.id] = f; });
+
+  const rows = factorsA.map(fA => {
+    const fB = mapB[fA.id] || {};
+    const valA = fA.value !== null ? `${fA.value} ${fA.unit}` : '—';
+    const valB = fB.value !== null && fB.value !== undefined ? `${fB.value} ${fB.unit}` : '—';
+    
+    return `
+      <tr>
+        <td><strong>${esc(fA.label)}</strong></td>
+        <td>${valA} <span class="badge ${fA.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${fA.data_status}</span></td>
+        <td>${valB} <span class="badge ${fB.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${fB.data_status}</span></td>
+      </tr>`;
+  }).join('');
+
+  body.innerHTML = `
+    <div style="border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;">
+      <div class="section-label" style="margin:0;">Full Comparison Report</div>
+      <div style="margin-top:8px;">
+        <span class="badge bg-green">${esc(reportA.verdict)} (Zone A)</span> 
+        <span class="mono" style="margin:0 10px;">vs</span>
+        <span class="badge bg-green">${esc(reportB.verdict)} (Zone B)</span>
+      </div>
+    </div>
+    <table>
+      <tr><th>Factor</th><th>${esc(reportA.city)} (${esc(reportA.zip)})</th><th>${esc(reportB.city)} (${esc(reportB.zip)})</th></tr>
+      ${rows}
+      <tr style="border-top:2px solid var(--border-hairline); font-weight:bold; font-size:15px;">
+        <td>FINAL SCORE</td>
+        <td style="color:var(--green);">${reportA.score}</td>
+        <td style="color:var(--green);">${reportB.score}</td>
+      </tr>
+    </table>
+    <div class="info-box" style="margin-top:16px;">
+      <strong>Zone A Guidance:</strong> ${esc(reportA.guidance)}
+    </div>
+    <div class="info-box" style="margin-top:8px;">
+      <strong>Zone B Guidance:</strong> ${esc(reportB.guidance)}
+    </div>
+  `;
+}
 function showHistoricalBaseline(reportToken) {
   hideAllStages();
   S.reportToken = reportToken;
@@ -1014,12 +1027,13 @@ async function submitBaselineData() {
     // Check if we have a client_id, if not, use the API to get it from the token
     let clientId = S.client ? S.client.client_id : null;
     
-    const r = await apiPost({
+        const r = await apiPost({
       action: 'submitManualClientData',
-      client_id: clientId,
+      client_id: S.client ? S.client.client_id : null,
       integration_id: S.integrationId,
       zone_zip: S.zip,
-      report_token: S.reportToken, // This is the ultimate fallback
+      zone_zip_b: S.zipB || '', // <--- PASS THE SECOND ZIP
+      report_token: S.reportToken, 
       avg_days_to_cash: Number(document.getElementById('crm-cash').value),
       win_rate: Number(document.getElementById('crm-win').value),
       approval_rate: Number(document.getElementById('crm-approval').value),
