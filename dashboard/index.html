@@ -620,10 +620,14 @@ function hideAllStages() {
 async function showPurchaseStage() {
   const body = document.getElementById('purchase-body');
   body.innerHTML = '<p><span class="spinner"></span>Loading payment details…</p>';
-  document.getElementById('stage-purchase').style.display = 'block';
   
-  // AUTO-SCROLL MAGIC
-  document.getElementById('stage-purchase').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const stage = document.getElementById('stage-purchase');
+  stage.style.display = 'block';
+  
+  // THE FIX: Wait 100ms for the DOM to render, then scroll smoothly
+  setTimeout(() => {
+    stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
 
   try {
     const r = await apiGet('getPaymentDetails');
@@ -636,12 +640,18 @@ async function showPurchaseStage() {
 
 function renderPurchaseForm() {
   const body = document.getElementById('purchase-body');
-  const price = S.previewData && S.previewData.unlock && S.previewData.unlock.price_usd
-    ? '$' + Number(S.previewData.unlock.price_usd).toLocaleString()
-    : 'Full Report';
-  const label = S.previewData && S.previewData.unlock && S.previewData.unlock.label
-    ? S.previewData.unlock.label
-    : 'Unlock Full Report';
+  
+  // Dynamic pricing and labels based on the mode
+  let price = '$7,000';
+  let label = 'Unlock Full 14-Factor CAT Intelligence';
+  
+  if (S.mode === 'COMPARE') {
+    price = '$14,000';
+    label = 'Unlock Full 14-Factor Comparison (Dual Zone)';
+  } else if (S.previewData && S.previewData.unlock) {
+    price = S.previewData.unlock.price_usd ? '$' + Number(S.previewData.unlock.price_usd).toLocaleString() : '$7,000';
+    label = S.previewData.unlock.label || 'Unlock Full 14-Factor CAT Intelligence';
+  }
 
   let bankHtml = '';
   if (S.paymentDetails) {
@@ -917,43 +927,62 @@ function renderFullComparison(reportA, reportB) {
   const mapB = {};
   factorsB.forEach(f => { mapB[f.id] = f; });
 
+  // Helper to determine badge color based on verdict
+  const getVerdictBadge = (verdict) => {
+    if (!verdict) return 'bg-red';
+    const v = String(verdict).toUpperCase();
+    if (v === 'DEPLOY') return 'bg-green';
+    if (v.includes('SELECTIVE') || v.includes('VALIDATE') || v.includes('HOLD')) return 'bg-amber';
+    return 'bg-red';
+  };
+
+  const vcA = getVerdictBadge(reportA.verdict);
+  const vcB = getVerdictBadge(reportB.verdict);
+
   const rows = factorsA.map(fA => {
     const fB = mapB[fA.id] || {};
-    const valA = fA.value !== null ? `${fA.value} ${fA.unit}` : '—';
-    const valB = fB.value !== null && fB.value !== undefined ? `${fB.value} ${fB.unit}` : '—';
     
+    // Format values, default to '—' if null
+    const valA = fA.value !== null && fA.value !== undefined ? `${fA.value} ${fA.unit || ''}` : '—';
+    const valB = fB.value !== null && fB.value !== undefined ? `${fB.value} ${fB.unit || ''}` : '—';
+    
+    // Badge for individual factor status
+    const statusBadgeA = `<span class="badge ${fA.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${fA.data_status}</span>`;
+    const statusBadgeB = `<span class="badge ${fB.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${fB.data_status}</span>`;
+
     return `
       <tr>
         <td><strong>${esc(fA.label)}</strong></td>
-        <td>${valA} <span class="badge ${fA.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${fA.data_status}</span></td>
-        <td>${valB} <span class="badge ${fB.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${fB.data_status}</span></td>
+        <td>${esc(valA)} ${statusBadgeA}</td>
+        <td>${esc(valB)} ${statusBadgeB}</td>
       </tr>`;
   }).join('');
 
   body.innerHTML = `
     <div style="border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;">
       <div class="section-label" style="margin:0;">Full Comparison Report</div>
-      <div style="margin-top:8px;">
-        <span class="badge bg-green">${esc(reportA.verdict)} (Zone A)</span> 
-        <span class="mono" style="margin:0 10px;">vs</span>
-        <span class="badge bg-green">${esc(reportB.verdict)} (Zone B)</span>
+      <div style="margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span class="badge ${vcA}" style="font-size:12px; padding:8px 12px;">${esc(reportA.verdict)} (Score: ${reportA.score}) · Zone A</span> 
+        <span class="mono" style="color:var(--text-detail); font-weight:bold;">VS</span>
+        <span class="badge ${vcB}" style="font-size:12px; padding:8px 12px;">${esc(reportB.verdict)} (Score: ${reportB.score}) · Zone B</span>
       </div>
     </div>
     <table>
       <tr><th>Factor</th><th>${esc(reportA.city)} (${esc(reportA.zip)})</th><th>${esc(reportB.city)} (${esc(reportB.zip)})</th></tr>
       ${rows}
       <tr style="border-top:2px solid var(--border-hairline); font-weight:bold; font-size:15px;">
-        <td>FINAL SCORE</td>
-        <td style="color:var(--green);">${reportA.score}</td>
-        <td style="color:var(--green);">${reportB.score}</td>
+        <td style="padding:12px 8px;">FINAL SCORE</td>
+        <td style="color:var(--green); padding:12px 8px;">${reportA.score}</td>
+        <td style="color:var(--green); padding:12px 8px;">${reportB.score}</td>
       </tr>
     </table>
     <div class="info-box" style="margin-top:16px;">
-      <strong>Zone A Guidance:</strong> ${esc(reportA.guidance)}
+      <strong>Zone A Guidance:</strong><br>${esc(reportA.guidance)}
     </div>
     <div class="info-box" style="margin-top:8px;">
-      <strong>Zone B Guidance:</strong> ${esc(reportB.guidance)}
+      <strong>Zone B Guidance:</strong><br>${esc(reportB.guidance)}
     </div>
+    <button class="btn-sec" style="margin-top:16px;" onclick="backToTriage()">← New Search</button>
   `;
 }
 function showHistoricalBaseline(reportToken) {
