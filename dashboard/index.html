@@ -373,7 +373,7 @@ document.getElementById('unified-form').addEventListener('submit', async (e) => 
 
       const r = await apiGet('compareZones', { zip_a: zipA, zip_b: zipB, email, phone, ip_address: ip });
       if (!r.success) throw new Error(r.error || 'Comparison failed');
-      renderComparison(r);
+      renderComparison(r.data);
       
     } else if (zipSingle) {
       S.mode = 'SINGLE';
