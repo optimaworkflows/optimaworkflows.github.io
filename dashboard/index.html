@@ -129,46 +129,53 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
       <p class="lead">Enter a ZIP and intent. Free preview returns only verified weather intelligence — never simulated.</p>
     </div>
 
-    <div id="stage-triage" class="card">
+        <div id="stage-triage" class="card">
       <form id="unified-form">
-        
-        <!-- SINGLE SEARCH -->
-        <div class="form-row" style="grid-template-columns: 2fr 1fr;">
-          <div class="form-group"><label>Target ZIP</label><input id="frm-zip" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
-          <div class="form-group"><label>Intent</label>
-            <select id="frm-intent">
-              <option value="MAX_CASH">Maximum Gross Cash</option>
-              <option value="MAX_ROI">Maximum Net ROI</option>
-            </select>
+        <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: start;">
+          
+          <!-- SINGLE ZONE PANEL -->
+          <div style="background: rgba(255,255,255,0.02); padding: 16px; border-radius: 8px; border: 1px solid var(--border-hairline);">
+            <h4 style="color: var(--green); margin-bottom: 12px; font-size: 14px; text-transform: uppercase;">Per Zone Analysis</h4>
+            <div class="form-group"><label>Target ZIP</label><input id="frm-zip" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
+            <div class="form-group"><label>Intent</label>
+              <select id="frm-intent">
+                <option value="MAX_CASH">Maximum Gross Cash</option>
+                <option value="MAX_ROI">Maximum Net ROI</option>
+              </select>
+            </div>
           </div>
-        </div>
 
-        <div style="text-align:center; margin: 10px 0; color: var(--text-dim); font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: bold;">— OR —</div>
+          <!-- OR DIVIDER -->
+          <div style="display: flex; align-items: center; justify-content: center; height: 100%; padding-top: 40px;">
+            <span style="background: var(--bg-deep); padding: 10px; border-radius: 50%; border: 1px solid var(--border-hairline); font-weight: bold; color: var(--text-dim);">OR</span>
+          </div>
 
-        <!-- COMPARE SEARCH -->
-        <div class="section-label" style="margin-bottom:8px;">Compare Zones</div>
-        <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
-          <div class="form-group"><label>ZIP Code A</label><input id="cmp-zip-a" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
-          <div class="form-group"><label>ZIP Code B</label><input id="cmp-zip-b" pattern="\d{5}" maxlength="5" placeholder="76102"></div>
-          <div class="form-group"><label>Intent</label>
-            <select id="cmp-intent">
-              <option value="MAX_CASH">Maximum Gross Cash</option>
-              <option value="MAX_ROI">Maximum Net ROI</option>
-            </select>
+          <!-- COMPARE ZONES PANEL -->
+          <div style="background: rgba(64, 196, 255, 0.02); padding: 16px; border-radius: 8px; border: 1px solid rgba(64, 196, 255, 0.2);">
+            <h4 style="color: var(--blue); margin-bottom: 12px; font-size: 14px; text-transform: uppercase;">Compare Two Zones</h4>
+            <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+              <div class="form-group"><label>ZIP Code A</label><input id="cmp-zip-a" pattern="\d{5}" maxlength="5" placeholder="75062"></div>
+              <div class="form-group"><label>ZIP Code B</label><input id="cmp-zip-b" pattern="\d{5}" maxlength="5" placeholder="76102"></div>
+            </div>
+            <div class="form-group"><label>Intent</label>
+              <select id="cmp-intent">
+                <option value="MAX_CASH">Maximum Gross Cash</option>
+                <option value="MAX_ROI">Maximum Net ROI</option>
+              </select>
+            </div>
           </div>
         </div>
 
         <!-- CONTACT INFO -->
-        <div class="form-row" style="margin-top:10px;">
+        <div class="form-row" style="margin-top:20px; border-top: 1px solid var(--border-hairline); padding-top: 20px;">
           <div class="form-group"><label>Work Email (Required)</label><input id="frm-email" type="email" placeholder="you@company.com"></div>
           <div class="form-group"><label>Phone Number (Required)</label><input id="frm-phone" type="tel" placeholder="(555) 123-4567"></div>
         </div>
 
         <div id="triage-error"></div>
-        <button type="submit" class="btn" id="btn-submit" style="margin-top:8px;">⚡ Run Free Preview / ⚖️ Compare Zones</button>
+        <button type="submit" class="btn" id="btn-submit" style="margin-top:8px;">⚡ Run Analysis</button>
       </form>
     </div>
-
     <div id="stage-preview" class="card" style="display:none;border-top:4px solid var(--amber);"><div id="preview-body"></div></div>
     <div id="stage-preflight" class="card" style="display:none;border-top:4px solid var(--amber);"><div id="preflight-body"></div></div>
     <div id="stage-purchase" class="card" style="display:none;border-top:4px solid var(--green);"><div id="purchase-body"></div></div>
@@ -614,6 +621,9 @@ async function showPurchaseStage() {
   const body = document.getElementById('purchase-body');
   body.innerHTML = '<p><span class="spinner"></span>Loading payment details…</p>';
   document.getElementById('stage-purchase').style.display = 'block';
+  
+  // AUTO-SCROLL MAGIC
+  document.getElementById('stage-purchase').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   try {
     const r = await apiGet('getPaymentDetails');
