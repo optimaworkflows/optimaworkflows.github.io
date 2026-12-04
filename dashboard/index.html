@@ -773,51 +773,95 @@ async function submitPurchase() {
 function showVerificationStage() {
   hideAllStages();
   document.getElementById('stage-verify').style.display = 'block';
+
   document.getElementById('verify-body').innerHTML = `
     <div style="text-align:center;padding:20px;">
       <div style="font-size:48px;">⏳</div>
-      <h3 style="font-size:18px;font-weight:900;color:var(--amber);margin-top:8px;">Verification Pending</h3>
-      <p style="font-size:13px;color:var(--text-muted);margin-top:8px;">Payment noticed. Manual verification typically completes within 2 business hours. This page polls automatically.</p>
-      <p class="mono" style="font-size:11px;color:var(--text-detail);margin-top:12px;">Payment ID: ${esc(S.payment.payment_id)}</p>
-      <p class="mono" style="font-size:11px;color:var(--text-detail);">Last checked: <span id="verify-last-check">—</span></p>
-    </div>
-    <div id="verify-status"></div>`;
-  
+      <h3 style="font-size:18px;font-weight:900;color:var(--amber);margin-top:8px;">
+        Verification Pending
+      </h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:8px;">
+        Payment noticed. Manual verification typically completes within 2 business hours.
+        This page polls automatically.
+      </p>
+      <p class="mono" style="font-size:11px;color:var(--text-detail);margin-top:12px;">
+        Payment ID: ${esc(S.payment.payment_id)}
+      </p>
+      <p class="mono" style="font-size:11px;color:var(--text-detail);">
+        Last checked: <span id="verify-last-check">—</span>
+      </p>
+      <button class="btn-sec" style="margin-top:16px;width:auto;" onclick="checkPaymentStatusNow()">
+        Check Status Now
+      </button>
+      <div id="verify-status"></div>
+    </div>`;
+
   if (S.pollTimer) clearInterval(S.pollTimer);
-  
-  const tick = async () => {
-    try {
-      const r = await apiGet('getPaymentStatus', {
-        payment_id: S.payment.payment_id,
-        client_id: S.client.client_id,
-        status_token: S.statusToken
-      });
-      document.getElementById('verify-last-check').textContent = new Date().toLocaleTimeString();
-      if (!r.success) return;
-      
-            if (r.status === 'verified') {
-        clearInterval(S.pollTimer);
-        
-        if (r.next_step === 'CONNECT_CLIENT_SYSTEMS') {
-          if (r.report_access && r.report_access.access_token) {
-            showHistoricalBaseline(r.report_access.access_token);
-          } else {
-            document.getElementById('verify-status').innerHTML = `<div class="err-box">Payment verified, but access token generation failed. Please contact support.</div>`;
-          }
-        } else if (r.report_access && r.report_access.access_token) {
-          S.reportToken = r.report_access.access_token;
-          loadFullReport();
-        }
-      }
-    } catch (err) {
-      console.error("Polling error", err);
-    }
-  };
-  
-  tick();
-  S.pollTimer = setInterval(tick, 5000);
+
+  S.pollTimer = setInterval(checkPaymentStatusNow, 5000);
+  checkPaymentStatusNow();
 }
 
+async function checkPaymentStatusNow() {
+  const lastCheck = document.getElementById('verify-last-check');
+  const statusContainer = document.getElementById('verify-status');
+
+  if (lastCheck) {
+    lastCheck.textContent = new Date().toLocaleTimeString();
+  }
+
+  try {
+    const r = await apiGet('getPaymentStatus', {
+      payment_id: S.payment.payment_id,
+      client_id: S.client.client_id,
+      status_token: S.statusToken
+    });
+
+    if (!r.success) {
+      if (statusContainer) {
+        statusContainer.innerHTML =
+          `<div class="err-box">${esc(r.error || 'Payment status could not be retrieved.')}</div>`;
+      }
+      return;
+    }
+
+    if (String(r.status || '').toLowerCase() !== 'verified') {
+      if (statusContainer) statusContainer.innerHTML = '';
+      return;
+    }
+
+    if (S.pollTimer) {
+      clearInterval(S.pollTimer);
+      S.pollTimer = null;
+    }
+
+    const accessToken =
+      r.report_access && r.report_access.access_token
+        ? r.report_access.access_token
+        : '';
+
+    if (!accessToken) {
+      if (statusContainer) {
+        statusContainer.innerHTML =
+          '<div class="err-box">Payment was verified, but report access could not be issued. Please refresh and check again.</div>';
+      }
+      return;
+    }
+
+    S.reportToken = accessToken;
+
+    if (r.next_step === 'CONNECT_CLIENT_SYSTEMS') {
+      showHistoricalBaseline(accessToken);
+    } else {
+      await loadFullReport();
+    }
+  } catch (err) {
+    if (statusContainer) {
+      statusContainer.innerHTML =
+        `<div class="err-box">${esc(err.message || 'Payment status request failed.')}</div>`;
+    }
+  }
+}
 /* ---------- Full Report ---------- */
 async function loadFullReport() {
   hideAllStages();
