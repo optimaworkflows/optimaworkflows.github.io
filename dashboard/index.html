@@ -978,11 +978,11 @@ function renderFullComparison(reportA, reportB) {
         <td style="color:var(--green); padding:12px 8px;">${reportB.score}</td>
       </tr>
     </table>
-    <div class="info-box" style="margin-top:16px;">
-      <strong>Zone A Guidance:</strong><br>${esc(reportA.guidance)}
+        <div class="info-box" style="margin-top:16px;">
+      <strong>Zone A Guidance:</strong><br>${reportA.guidance ? esc(reportA.guidance) : 'Guidance is currently being generated based on the verified factors.'}
     </div>
     <div class="info-box" style="margin-top:8px;">
-      <strong>Zone B Guidance:</strong><br>${esc(reportB.guidance)}
+      <strong>Zone B Guidance:</strong><br>${reportB.guidance ? esc(reportB.guidance) : 'Guidance is currently being generated based on the verified factors.'}
     </div>
     <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">Disclaimer: CAT Intelligence uses current zone-level operational intelligence and recorded historical outcomes. It does not represent a property inspection or guarantee a financial result. The final deployment decision always rests with your roofing company.</p>
   `;
