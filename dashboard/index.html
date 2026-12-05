@@ -195,8 +195,11 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
     <p class="lead">System verification, payment queue, cache control.</p>
 
     <div class="card">
-      <h3 class="section-label">Pending Payments</h3>
-      <div id="pending-list" style="margin-top:12px;">Loading…</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 class="section-label" style="margin:0;">Pending Payments</h3>
+        <button class="btn-sec" style="width:auto; padding:4px 10px; font-size:10px; margin:0;" onclick="loadPendingPayments()">♻ Refresh</button>
+      </div>
+      <div id="pending-list">Loading…</div>
     </div>
 
     <div class="card">
