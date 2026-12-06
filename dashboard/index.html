@@ -904,10 +904,10 @@ async function loadFullReport() {
   try {
     const r = await apiGet('getFullReport', {
       zip: S.zip, 
-      zip_b: S.zipB, 
+      zip_b: S.zipB, // Pass the second zip if it exists
       report_token: S.reportToken, 
       intent: S.intent,
-      force_report: isAdmin // This is now always true
+      force_report: isAdmin
     });
     
     if (!r.success) throw new Error(r.error || 'Report load failed');
@@ -919,30 +919,54 @@ async function loadFullReport() {
         <p style="font-size:12px;color:var(--text-detail);margin-top:8px;">We only release the full report when all 14 factors verify fresh. Your portal will notify you the moment the report is ready.</p></div>`;
       return;
     }
-    
-    const factors = r.data.factors || [];
-    const rows = factors.map(f => `
-      <tr>
-        <td><strong>${esc(f.label)}</strong><br><span style="font-size:11px;color:var(--text-detail);">${esc(f.summary || '')}</span></td>
-        <td>${f.value !== null && f.value !== undefined ? esc(String(f.value)) : '—'} <span style="color:var(--text-detail);font-size:10px;">${esc(f.unit || '')}</span></td>
-        <td><span class="badge ${f.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${esc(f.data_status || '')}</span></td>
-        <td>${f.score !== null && f.score !== undefined ? esc(String(f.score)) : '—'}</td>
-      </tr>`).join('');
+
+    // Helper to render a single zone's table
+    const renderZone = (zoneData, title) => {
+      const factors = zoneData.factors || [];
+      const rows = factors.map(f => `
+        <tr>
+          <td><strong>${esc(f.label)}</strong><br><span style="font-size:11px;color:var(--text-detail);">${esc(f.summary || '')}</span></td>
+          <td>${f.value !== null && f.value !== undefined ? esc(String(f.value)) : '—'} <span style="color:var(--text-detail);font-size:10px;">${esc(f.unit || '')}</span></td>
+          <td><span class="badge ${f.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${esc(f.data_status || '')}</span></td>
+          <td>${f.score !== null && f.score !== undefined ? esc(String(f.score)) : '—'}</td>
+        </tr>`).join('');
+        
+      const vc = zoneData.verdict === 'DEPLOY' ? 'bg-green' : zoneData.verdict && zoneData.verdict.indexOf('SELECTIVE') >= 0 ? 'bg-amber' : 'bg-red';
       
-    const vc = r.data.verdict === 'DEPLOY' ? 'bg-green' : r.data.verdict && r.data.verdict.indexOf('SELECTIVE') >= 0 ? 'bg-amber' : 'bg-red';
-    
-    body.innerHTML = `
-      <div style="border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;">
-        <div class="section-label" style="margin:0;">Full Report — ${esc(r.data.city)}, ${esc(r.data.state)} ${esc(r.data.zip)}</div>
-        <div style="margin-top:8px;"><span class="badge ${vc}">${esc(r.data.verdict || '—')}</span>
-        <span class="mono" style="margin-left:12px;color:var(--text-detail);font-size:12px;">Score: ${esc(String(r.data.score))}</span></div>
-      </div>
-      <table>
-        <tr><th>Factor</th><th>Value</th><th>Status</th><th>Score</th></tr>
-        ${rows}
-      </table>
-      ${r.data.guidance ? `<div class="info-box" style="margin-top:16px; white-space: pre-wrap; line-height: 1.6;">${esc(r.data.guidance)}</div>` : ''}
-      <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">${esc(r.data.disclaimer || '')}</p>`;
+      return `
+        <div style="margin-bottom: 30px;">
+          <div style="border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;">
+            <div class="section-label" style="margin:0;">${esc(title)} — ${esc(zoneData.city)}, ${esc(zoneData.state)} ${esc(zoneData.zip)}</div>
+            <div style="margin-top:8px;">
+              <span class="badge ${vc}">${esc(zoneData.verdict || '—')}</span>
+              <span class="mono" style="margin-left:12px;color:var(--text-detail);font-size:12px;">Score: ${esc(String(zoneData.score))}</span>
+            </div>
+          </div>
+          <table>
+            <tr><th>Factor</th><th>Value</th><th>Status</th><th>Score</th></tr>
+            ${rows}
+          </table>
+          ${zoneData.guidance ? `<div class="info-box" style="margin-top:16px; white-space: pre-wrap; line-height: 1.6;">${esc(zoneData.guidance)}</div>` : ''}
+        </div>`;
+    };
+
+    // Check if it's a comparison or single report
+    if (r.data.mode === 'FULL_COMPARISON' && r.data.zone_b) {
+      body.innerHTML = `
+        <div style="text-align:center; margin-bottom: 20px;">
+          <h2 style="font-size: 24px; font-weight: 900; color: var(--green);">Zone Comparison Analysis</h2>
+          <p style="font-size: 13px; color: var(--text-muted);">Comparing your primary target against the secondary zone.</p>
+        </div>
+        ${renderZone(r.data, 'Primary Zone')}
+        ${renderZone(r.data.zone_b, 'Comparison Zone')}
+        <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">${esc(r.data.disclaimer || '')}</p>`;
+    } else {
+      // Single Zone Report
+      body.innerHTML = `
+        ${renderZone(r.data, 'Full Report')}
+        <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">${esc(r.data.disclaimer || '')}</p>`;
+    }
+
   } catch (err) {
     body.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
   }
