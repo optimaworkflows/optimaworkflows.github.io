@@ -898,8 +898,9 @@ async function loadFullReport() {
   const body = document.getElementById('report-body');
   body.innerHTML = '<p><span class="spinner"></span>Rendering full report…</p>';
   
-  // FORCE ADMIN BYPASS FOR TESTING
-  const isAdmin = true; 
+  // Check the URL parameter directly. If ?admin=true is present, bypass is active.
+  const urlParams = new URLSearchParams(window.location.search);
+  const isAdmin = urlParams.get('admin') === 'true';
 
   try {
     const r = await apiGet('getFullReport', {
