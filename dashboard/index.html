@@ -772,13 +772,25 @@ async function submitPurchase() {
     document.getElementById('sidebar-tier').textContent = S.mode === 'COMPARE' ? 'CAT Compare (2 Zones)' : 'CAT Per-Zone';
 
     // 3. Log the payment
+        // 1. Determine the Service and Tier dynamically
+    let serviceType = 'CAT';
+    let tierType = 'per_zone';
+
+    if (S.intent === 'WEEKLY_TRACKING') {
+      serviceType = 'WEEKLY';
+      tierType = S.weeklyTier; // This is 'weekly_30_upfront' or 'weekly_15_phase1'
+    } else if (S.mode === 'COMPARE') {
+      tierType = 'compare_2_zones';
+    }
+
+    // 2. Send the payload to the backend
     const pr = await apiPost({
       action: 'logPayment',
       client_id: S.client.client_id,
-      service: 'CAT', 
-      tier: S.mode === 'COMPARE' ? 'compare_2_zones' : 'per_zone', // <--- DYNAMIC TIER
+      service: serviceType, // Dynamically set to 'CAT' or 'WEEKLY'
+      tier: tierType,       // Dynamically set to 'per_zone', 'compare_2_zones', or 'weekly_30_upfront'
       zone_zip: S.zip, 
-      zone_zip_b: S.zipB || '', // <--- PASS THE SECOND ZIP
+      zone_zip_b: S.zipB || '', 
       intent: S.intent,
       method: S.payMethod, 
       reference: '',
@@ -921,7 +933,7 @@ async function loadFullReport() {
       return;
     }
 
-    // Helper to render a single zone's table
+       // Helper to render a single zone's table
     const renderZone = (zoneData, title) => {
       const factors = zoneData.factors || [];
       const rows = factors.map(f => `
@@ -934,6 +946,40 @@ async function loadFullReport() {
         
       const vc = zoneData.verdict === 'DEPLOY' ? 'bg-green' : zoneData.verdict && zoneData.verdict.indexOf('SELECTIVE') >= 0 ? 'bg-amber' : 'bg-red';
       
+      // --- ADD THE UPSELL HTML HERE ---
+      const weeklyUpsellHtml = `
+        <div style="margin-top: 30px; padding: 24px; border: 1px solid var(--blue); background: rgba(64,196,255,0.05); border-radius: 8px;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <h3 style="font-size: 20px; font-weight: 900; color: var(--blue); margin-bottom: 8px;">📈 Ready to Deploy?</h3>
+            <p style="font-size: 14px; color: var(--text-muted); max-width: 650px; margin: 0 auto; line-height: 1.6;">
+              Storms create opportunity, but they attract competitors. The first 30 days dictate who captures the most profitable claims. We provide daily intelligence on permit speeds, competitor saturation, and adjuster friction.
+            </p>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <!-- Option 1 -->
+            <div style="background: #03060c; border: 1px solid var(--border-hairline); padding: 16px; border-radius: 6px; text-align: center;">
+              <h4 style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px;">Option 1: 30-Day Upfront</h4>
+              <div style="font-size: 24px; font-weight: 900; color: var(--blue); margin-bottom: 8px;">$37,500</div>
+              <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Covers 30 days of daily tracking. Best value.</p>
+              <button class="btn btn-blue" style="padding: 10px; font-size: 12px;" onclick="initiateWeeklyUpsell('${zoneData.zip}', 'weekly_30_upfront', 37500)">Select Option 1</button>
+            </div>
+            
+            <!-- Option 2 -->
+            <div style="background: #03060c; border: 1px solid var(--border-hairline); padding: 16px; border-radius: 6px; text-align: center;">
+              <h4 style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px;">Option 2: Phased</h4>
+              <div style="font-size: 24px; font-weight: 900; color: var(--blue); margin-bottom: 8px;">$18,750</div>
+              <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">$18,750 upfront. 2nd payment of $18,750 due on Day 16.</p>
+              <button class="btn btn-sec" style="padding: 10px; font-size: 12px; border-color: var(--blue); color: var(--blue);" onclick="initiateWeeklyUpsell('${zoneData.zip}', 'weekly_15_phase1', 18750)">Select Option 2</button>
+            </div>
+          </div>
+
+          <div style="text-align: center; font-size: 11px; color: var(--amber); padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1);">
+            ⚠️ <strong>Important:</strong> If your deployment extends beyond 30 days, an additional 30-day cycle is required. You will be notified on Day 25 to renew.
+          </div>
+        </div>`;
+      // ---------------------------------
+
       return `
         <div style="margin-bottom: 30px;">
           <div style="border-bottom:1px solid var(--border-hairline);padding-bottom:14px;margin-bottom:16px;">
@@ -948,6 +994,8 @@ async function loadFullReport() {
             ${rows}
           </table>
           ${zoneData.guidance ? `<div class="info-box" style="margin-top:16px; white-space: pre-wrap; line-height: 1.6;">${esc(zoneData.guidance)}</div>` : ''}
+          
+          ${weeklyUpsellHtml} <!-- INJECTED HERE -->
         </div>`;
     };
 
@@ -972,6 +1020,26 @@ async function loadFullReport() {
     body.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
   }
 }
+
+async function initiateWeeklyUpsell(zip, tier, price) {
+  // 1. Set the state for the purchase screen
+  S.zip = zip;
+  S.intent = 'WEEKLY_TRACKING';
+  S.weeklyTier = tier; // Save the tier so submitPurchase can use it
+  
+  // 2. Create a mock previewData so the purchase form renders the right price
+  S.previewData = {
+    unlock: {
+      price_usd: price,
+      label: tier === 'weekly_30_upfront' ? '30-Day Deployment Tracking' : '15-Day Phase 1 Tracking'
+    }
+  };
+  
+  // 3. Show the payment stage
+  showPurchaseStage();
+}
+  
+  
 function renderFullComparison(reportA, reportB) {
   const body = document.getElementById('report-body');
   const factorsA = reportA.factors || [];
