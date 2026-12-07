@@ -183,11 +183,44 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
     <div id="stage-report" class="card" style="display:none;border-top:4px solid var(--green);"><div id="report-body"></div></div>
   </section>  
   <!-- STORM AUDIT -->
-  <section id="tab-storm" class="tab">
-    <h1>Storm Audit</h1>
-    <p class="lead">Code-compliance review of prepared scope. Requires authenticated portal session.</p>
-    <div class="card"><div class="info-box">Scope submission and findings are managed in your authenticated portal. Sign in to submit a scope.</div></div>
-  </section>
+  <!-- STORM AUDIT -->
+<section id="tab-storm" class="tab">
+  <h1>Storm Audit</h1>
+  <p class="lead">Code-compliance review of prepared scope. Maximize your claim value before submission.</p>
+
+  <div class="card" style="border-top: 4px solid var(--red);">
+    <div class="loss-box" style="border-color: var(--red);">
+      <div class="loss-title" style="color: var(--red);">⚠️ THE COST OF AN INCOMPLETE SCOPE</div>
+      <div class="loss-item">🔒 Missing Xactimate codes: <strong>30-50% reduction in claim value.</strong></div>
+      <div class="loss-item">🔒 Unverified general conditions: <strong>$15K-$40K per roof left on the table.</strong></div>
+      <div class="loss-item">🔒 Adjuster pushback: <strong>Delayed payments and lost margins.</strong></div>
+      <div class="loss-big" style="color: var(--red);">TOTAL LEAKAGE: $33,000 - $95,000 PER ROOF</div>
+    </div>
+    
+    <div class="info-box" style="margin-top: 16px;">
+      <strong>Why we do this:</strong> You have already mobilized your crews. The last thing you need is for the adjuster to deny half of your line items because they are missing local code upgrades or depreciation calculations. Our Storm Audit scans your scope against live municipal codes and current material pricing to ensure you collect every dollar you are owed.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="section-label">Submit Your Scope for Audit</h3>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Upload your PDF scope to a Google Drive folder, ensure it is shared as "Anyone with the link can view", and paste the link below.</p>
+    
+    <div class="form-row">
+      <div class="form-group"><label>Target ZIP</label><input id="storm-zip" placeholder="e.g., 75062" required></div>
+      <div class="form-group"><label>State</label><input id="storm-state" placeholder="e.g., TX" required></div>
+    </div>
+    <div class="form-group"><label>Google Drive Folder Link</label><input id="storm-link" placeholder="https://drive.google.com/drive/folders/..." required></div>
+    
+    <div id="storm-error" style="margin-bottom:12px;"></div>
+    <button class="btn btn-red" style="background: var(--red); color: #fff; width: 100%;" onclick="submitStormAudit()">🔍 Submit Scope for Audit ($3,500)</button>
+  </div>
+
+  <div class="card">
+    <h3 class="section-label">My Storm Audit Reports</h3>
+    <div id="storm-reports-list">Loading…</div>
+  </div>
+</section>
 
   <!-- ADMIN CONSOLE -->
   <section id="tab-admin" class="tab">
@@ -1466,7 +1499,7 @@ function handleHashRouting() {
   else if (hash === '#billing') {
     switchTab('tab-billing', document.querySelector('[data-tab="tab-billing"]'), false);
   }
-  else if (hash === '#storm') {
+  else if (hash === '#https://docs.google.com/document/d/1YYmXo-Kb-FOz6318bc_11ZFiA4Tz4beXf95iv1ZlpK4/edit?usp=sharing') {
     switchTab('tab-storm', document.querySelector('[data-tab="tab-storm"]'), false);
   }
   else if (hash === '#admin') {
