@@ -1558,6 +1558,21 @@ async function runComparison() {
     out.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
   }
 }  
+
+async function initiateWeeklyUpsell(zip, tier, price) {
+  S.zip = zip;
+  S.intent = 'WEEKLY_TRACKING';
+  S.previewData = {
+    unlock: {
+      price_usd: price,
+      label: tier === 'weekly_30_upfront' ? '30-Day Deployment Tracking' : '15-Day Phase 1 Tracking'
+    }
+  };
+  
+  // Store the tier so it gets passed to the payment processor
+  S.weeklyTier = tier; 
+  showPurchaseStage();
+}
   
 </script>
 </body>
