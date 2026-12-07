@@ -1079,7 +1079,7 @@ async function loadFullReport() {
             <tr><th>Factor</th><th>Value</th><th>Status</th><th>Score</th></tr>
             ${rows}
           </table>
-          ${zoneData.guidance ? `<div class="info-box" style="margin-top:16px; white-space: pre-wrap; line-height: 1.6;">${esc(zoneData.guidance)}</div>` : ''}
+          ${zoneData.guidance ? `<div class="info-box" style="margin-top:16px; white-space: pre-wrap; line-height: 1.8;">${zoneData.guidance}</div>` : ''}
           
           ${weeklyUpsellHtml} <!-- INJECTED HERE -->
         </div>`;
