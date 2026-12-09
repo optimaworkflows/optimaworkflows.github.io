@@ -62,7 +62,7 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
 /* --- PREMIUM MODAL STYLES --- */
 .modal-overlay {
   position: fixed; inset: 0; 
-  background: rgba(3, 6, 12, 0.8);
+  background: rgba(3, 6, 12, 0.85);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px;
   opacity: 0; transition: opacity 0.3s ease;
@@ -85,19 +85,20 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
 }
 .modal-close:hover { background: rgba(255,255,255,0.1); color: #fff; transform: rotate(90deg); border-color: rgba(255,255,255,0.2); }
 
-/* Header Section */
-.modal-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+/* Header Section - Centered */
+.modal-header { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 24px; }
 .modal-icon {
   width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+  margin-bottom: 16px;
 }
 .modal-icon svg { width: 24px; height: 24px; }
 .modal-title {
-  font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 700;
-  color: #fff; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em; margin-top: 2px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700;
+  color: #fff; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em;
 }
 .modal-subtitle {
-  font-size: 14px; color: var(--text-dim); line-height: 1.6; margin-bottom: 28px; font-weight: 400;
+  font-size: 14px; color: var(--text-dim); line-height: 1.6; margin-bottom: 28px; font-weight: 400; text-align: center;
 }
 
 /* Risk Panel */
@@ -111,9 +112,10 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
   color: var(--red); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px;
 }
 .risk-list { list-style: none; padding: 0; margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.6; }
-.risk-list li { margin-bottom: 10px; display: flex; gap: 10px; align-items: flex-start; }
+.risk-list li { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
 .risk-list li:last-child { margin-bottom: 0; }
-.risk-list li::before { content: '→'; color: var(--red); font-weight: 700; font-size: 14px; line-height: 1.4; }
+.risk-list li::before { content: '→'; color: var(--red); font-weight: 700; font-size: 14px; line-height: 1.5; flex-shrink: 0; }
+.risk-list li strong { white-space: nowrap; color: var(--text-dim); }
 
 /* Pricing Grid */
 .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
@@ -1709,7 +1711,7 @@ function showWeeklyUpsellModal(zip) {
     </p>
 
     <div class="risk-panel">
-      <div class="risk-title">What happens if you deploy blind?</div>
+      <div class="risk-title">What happens AFTER you mobilize?</div>
       <ul class="risk-list">
         <li><strong>Day 3:</strong> A competitor pulls 20 permits. You don't know until they've signed the best properties.</li>
         <li><strong>Day 7:</strong> The permit office gets backlogged. Your crew sits idle. You burn $15,000 in overhead.</li>
@@ -1717,8 +1719,8 @@ function showWeeklyUpsellModal(zip) {
       </ul>
     </div>
     
-    <p style="font-size: 15px; color: #fff; font-weight: 600; margin-bottom: 20px; line-height: 1.5;">
-      Weekly Deployment Tracking gives you daily intelligence on permit velocity and competitor saturation for this exact ZIP.
+    <p style="font-size: 15px; color: #fff; font-weight: 600; margin-bottom: 20px; line-height: 1.5; text-align: center;">
+      Weekly Deployment Tracking gives you <strong>regular intelligence</strong> on permit velocity and competitor saturation for this exact ZIP.
     </p>
     
     <div class="pricing-grid">
@@ -1728,9 +1730,9 @@ function showWeeklyUpsellModal(zip) {
         <div class="price-amount">$37,500</div>
         <div class="price-desc">Covers the full 30-day deployment window.</div>
       </div>
-      <div class="price-card-btn" onclick="initiateWeeklyUpsell('${zip}', 'weekly_15_phase1', 18750)">
+      <div class="price-card-btn" onclick="initiateWeeklyUpsell('${zip}', 'weekly_15_phase1', 22500)">
         <div class="price-label">15-Day Phased</div>
-        <div class="price-amount">$18,750</div>
+        <div class="price-amount">$22,500</div>
         <div class="price-desc">Lower upfront risk.<br>2nd payment on Day 16.</div>
       </div>
     </div>
@@ -1781,7 +1783,7 @@ function showStormAuditModal(zip) {
       </ul>
     </div>
     
-    <p style="font-size: 15px; color: #fff; font-weight: 600; margin-bottom: 20px; line-height: 1.5;">
+    <p style="font-size: 15px; color: #fff; font-weight: 600; margin-bottom: 20px; line-height: 1.5; text-align: center;">
       Storm Audit scans your scope against the exact adopted codes for this property's jurisdiction. We find the missing line items and calculate the dollar leakage before you submit.
     </p>
     
@@ -1789,7 +1791,11 @@ function showStormAuditModal(zip) {
       <div class="price-card-btn" onclick="initiateStormAudit('${zip}')" style="border-color: rgba(64,196,255,0.4);">
         <div class="price-label">Per-Roof Audit</div>
         <div class="price-amount">$3,500</div>
-        <div class="price-desc">Includes line-by-line compliance, code citations, and dollar-value leakage.</div>
+        <div class="price-desc" style="margin-bottom: 16px;">Includes line-by-line compliance, code citations, and dollar-value leakage.</div>
+        
+        <div style="font-size: 10px; color: var(--text-detail); line-height: 1.5; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; text-align: left;">
+          <strong style="color: var(--amber);">Note:</strong> This is a clerical, document-based review only. We work from the scope of work you send us. We do not perform field inspections, damage verification, or contact anyone on your behalf — carrier, customer, or permit office. The work stays fully contractor-facing and documentation-based.
+        </div>
       </div>
     </div>
     
