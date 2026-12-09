@@ -61,64 +61,94 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
 .kv span:last-child{font-family:'IBM Plex Mono',monospace;}
 /* --- PREMIUM MODAL STYLES --- */
 .modal-overlay {
-  position: fixed; inset: 0; background: rgba(5, 8, 15, 0.85);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  position: fixed; inset: 0; 
+  background: rgba(3, 6, 12, 0.8);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px;
   opacity: 0; transition: opacity 0.3s ease;
 }
 .modal-overlay.active { display: flex; opacity: 1; }
 .modal-box {
-  background: linear-gradient(145deg, #121824, #080b12);
-  border: 1px solid rgba(64,196,255,0.2);
-  border-radius: 16px; max-width: 600px; width: 100%; padding: 32px;
-  position: relative; max-height: 90vh; overflow-y: auto;
-  box-shadow: 0 24px 64px rgba(0,0,0,0.8), 0 0 40px rgba(64,196,255,0.05);
-  transform: scale(0.95) translateY(20px); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  background: radial-gradient(ellipse at top left, #111824 0%, #05080f 100%);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px; max-width: 600px; width: 100%; 
+  padding: 40px; position: relative; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+  transform: scale(0.96) translateY(10px); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
 .modal-close {
-  position: absolute; top: 16px; right: 20px; background: rgba(255,255,255,0.05);
-  border: none; color: var(--text-muted); font-size: 20px; width: 32px; height: 32px;
+  position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.05); color: var(--text-muted); font-size: 16px; width: 32px; height: 32px;
   border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  transition: all 0.2s ease;
+  transition: all 0.2s ease; z-index: 10;
 }
-.modal-close:hover { background: rgba(255,255,255,0.1); color: #fff; transform: rotate(90deg); }
+.modal-close:hover { background: rgba(255,255,255,0.1); color: #fff; transform: rotate(90deg); border-color: rgba(255,255,255,0.2); }
+
+/* Header Section */
+.modal-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+.modal-icon {
+  width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.modal-icon svg { width: 24px; height: 24px; }
 .modal-title {
-  font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 800;
-  color: #fff; line-height: 1.2; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.02em;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 700;
+  color: #fff; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em; margin-top: 2px;
 }
+.modal-subtitle {
+  font-size: 14px; color: var(--text-dim); line-height: 1.6; margin-bottom: 28px; font-weight: 400;
+}
+
+/* Risk Panel */
 .risk-panel {
-  background: rgba(255,82,82,0.03); border-left: 4px solid var(--red);
-  border-radius: 0 8px 8px 0; padding: 20px; margin-bottom: 24px;
+  background: linear-gradient(90deg, rgba(255,82,82,0.08) 0%, rgba(255,82,82,0.02) 100%);
+  border-left: 3px solid var(--red);
+  border-radius: 4px 8px 8px 4px; padding: 20px 24px; margin-bottom: 28px;
 }
 .risk-title {
-  font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 800;
-  color: var(--red); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 700;
+  color: var(--red); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px;
 }
-.risk-list { list-style: none; padding: 0; margin: 0; font-size: 13.5px; color: var(--text-dim); line-height: 1.7; }
-.risk-list li { margin-bottom: 8px; display: flex; gap: 8px; align-items: flex-start; }
-.risk-list li::before { content: '•'; color: var(--red); font-weight: bold; font-size: 18px; line-height: 1; }
-.pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.risk-list { list-style: none; padding: 0; margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+.risk-list li { margin-bottom: 10px; display: flex; gap: 10px; align-items: flex-start; }
+.risk-list li:last-child { margin-bottom: 0; }
+.risk-list li::before { content: '→'; color: var(--red); font-weight: 700; font-size: 14px; line-height: 1.4; }
+
+/* Pricing Grid */
+.pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
 .price-card-btn {
-  background: #03060c; border: 1px solid var(--border-hairline); border-radius: 10px;
-  padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s ease; position: relative;
+  background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px;
+  padding: 24px 20px; text-align: center; cursor: pointer; transition: all 0.3s ease; position: relative;
+  display: flex; flex-direction: column; justify-content: center;
 }
-.price-card-btn:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(64,196,255,0.15); }
-.price-card-btn.best-value { border-color: var(--amber); }
+.price-card-btn:hover { 
+  border-color: var(--blue); transform: translateY(-4px); 
+  background: rgba(64,196,255,0.03); box-shadow: 0 12px 30px rgba(64,196,255,0.1); 
+}
+.price-card-btn.best-value { border-color: rgba(255,184,0,0.4); background: rgba(255,184,0,0.02); }
+.price-card-btn.best-value:hover { border-color: var(--amber); box-shadow: 0 12px 30px rgba(255,184,0,0.1); }
 .best-badge {
-  position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
   background: var(--amber); color: #05080f; font-size: 9px; font-weight: 900;
-  padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 3px 10px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.05em;
+  box-shadow: 0 4px 12px rgba(255,184,0,0.3); white-space: nowrap;
 }
-.price-amount { font-family: 'Barlow Condensed'; font-size: 32px; font-weight: 900; color: var(--blue); line-height: 1; margin: 8px 0; }
-.price-desc { font-size: 11px; color: var(--text-detail); line-height: 1.4; }
+.price-label { font-size: 11px; color: var(--text-detail); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+.price-amount { font-family: 'Barlow Condensed'; font-size: 36px; font-weight: 700; color: #fff; line-height: 1; margin-bottom: 8px; }
+.price-amount span { font-size: 20px; color: var(--text-muted); }
+.price-desc { font-size: 12px; color: var(--text-detail); line-height: 1.4; }
+
+/* Urgency Text */
 .urgency-text {
   font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--amber);
-  text-align: center; margin-bottom: 24px; padding: 8px; background: rgba(255,184,0,0.05);
-  border-radius: 4px; animation: pulseUrgency 2s infinite;
+  text-align: center; margin-bottom: 28px; padding: 12px; background: rgba(255,184,0,0.05);
+  border-radius: 6px; border: 1px dashed rgba(255,184,0,0.3); line-height: 1.5;
 }
-@keyframes pulseUrgency { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
-.modal-actions { display: flex; gap: 12px; }  
+
+/* Actions */
+.modal-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+.modal-actions .btn { margin: 0; padding: 14px; font-size: 13px; }  
 </style>
 </head>
 <body>
@@ -1667,12 +1697,14 @@ function showWeeklyUpsellModal(zip) {
   content.innerHTML = `
     <button class="modal-close" onclick="closeUpsellModal()">✕</button>
     
-    <div style="display:flex; align-items:center; gap:12px; margin-bottom: 16px;">
-      <div style="background:rgba(64,196,255,0.1); border:1px solid var(--blue); width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px;">📡</div>
-      <h2 class="modal-title">Your Decision Is Only Valid Today.</h2>
+    <div class="modal-header">
+      <div class="modal-icon" style="border-color: rgba(64,196,255,0.3); background: rgba(64,196,255,0.08);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <h2 class="modal-title">Your Decision Is<br>Only Valid Today.</h2>
     </div>
     
-    <p style="font-size: 14px; color: var(--text-dim); margin-bottom: 24px; line-height: 1.6;">
+    <p class="modal-subtitle">
       The 14-factor intelligence you just generated is a snapshot of ZIP <strong>${zip}</strong> right now. In 48 hours, the ground truth will change.
     </p>
 
@@ -1685,21 +1717,21 @@ function showWeeklyUpsellModal(zip) {
       </ul>
     </div>
     
-    <p style="font-size: 14px; color: #fff; font-weight: 600; margin-bottom: 16px;">
+    <p style="font-size: 15px; color: #fff; font-weight: 600; margin-bottom: 20px; line-height: 1.5;">
       Weekly Deployment Tracking gives you daily intelligence on permit velocity and competitor saturation for this exact ZIP.
     </p>
     
     <div class="pricing-grid">
       <div class="price-card-btn best-value" onclick="initiateWeeklyUpsell('${zip}', 'weekly_30_upfront', 37500)">
         <div class="best-badge">Best Value</div>
-        <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">30-Day Upfront</div>
+        <div class="price-label">30-Day Upfront</div>
         <div class="price-amount">$37,500</div>
         <div class="price-desc">Covers the full 30-day deployment window.</div>
       </div>
       <div class="price-card-btn" onclick="initiateWeeklyUpsell('${zip}', 'weekly_15_phase1', 18750)">
-        <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">15-Day Phased</div>
+        <div class="price-label">15-Day Phased</div>
         <div class="price-amount">$18,750</div>
-        <div class="price-desc">Lower upfront risk. 2nd payment on Day 16.</div>
+        <div class="price-desc">Lower upfront risk.<br>2nd payment on Day 16.</div>
       </div>
     </div>
     
@@ -1708,16 +1740,72 @@ function showWeeklyUpsellModal(zip) {
     </div>
     
     <div class="modal-actions">
-      <button class="btn btn-sec" style="margin:0;" onclick="closeUpsellModal()">No Thanks</button>
-      <button class="btn btn-blue" style="margin:0;" onclick="initiateWeeklyUpsell('${zip}', 'weekly_30_upfront', 37500)">Lock In Tracking</button>
+      <button class="btn btn-sec" onclick="closeUpsellModal()">No Thanks</button>
+      <button class="btn btn-blue" onclick="initiateWeeklyUpsell('${zip}', 'weekly_30_upfront', 37500)">Lock In Tracking</button>
     </div>
   `;
 
   modal.style.display = 'flex';
-  // Trigger animation
   setTimeout(() => modal.classList.add('active'), 10);
 }
 
+function showStormAuditModal(zip) {
+  const key = `upsell_seen_storm_${zip}`;
+  if (sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, 'true');
+
+  const modal = document.getElementById('upsell-modal');
+  const content = document.getElementById('upsell-modal-content');
+
+  content.innerHTML = `
+    <button class="modal-close" onclick="closeUpsellModal()">✕</button>
+    
+    <div class="modal-header">
+      <div class="modal-icon" style="border-color: rgba(255,82,82,0.3); background: rgba(255,82,82,0.08);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h2 class="modal-title">You Won the Job.<br>Now Protect Your Margin.</h2>
+    </div>
+    
+    <p class="modal-subtitle">
+      Your Xactimate scope is the foundation of your claim. If it's missing a single mandated line item, the adjuster will reduce your payout. You eat the difference.
+    </p>
+
+    <div class="risk-panel">
+      <div class="risk-title">The Cost of Guessing:</div>
+      <ul class="risk-list">
+        <li><strong>Missing Code:</strong> The AHJ rejects the permit. Your crew stops work. You lose 2 weeks of schedule.</li>
+        <li><strong>Wrong Code:</strong> The carrier denies the supplement. You lose $15,000–$40,000 on a single roof.</li>
+        <li><strong>Overestimate:</strong> The bid gets rejected. Your competitor wins the job.</li>
+        <li><strong>Underestimate:</strong> You cut your own margin. The job becomes a loss.</li>
+      </ul>
+    </div>
+    
+    <p style="font-size: 15px; color: #fff; font-weight: 600; margin-bottom: 20px; line-height: 1.5;">
+      Storm Audit scans your scope against the exact adopted codes for this property's jurisdiction. We find the missing line items and calculate the dollar leakage before you submit.
+    </p>
+    
+    <div class="pricing-grid" style="grid-template-columns: 1fr;">
+      <div class="price-card-btn" onclick="initiateStormAudit('${zip}')" style="border-color: rgba(64,196,255,0.4);">
+        <div class="price-label">Per-Roof Audit</div>
+        <div class="price-amount">$3,500</div>
+        <div class="price-desc">Includes line-by-line compliance, code citations, and dollar-value leakage.</div>
+      </div>
+    </div>
+    
+    <div class="urgency-text">
+      ⏳ This offer is tied to ZIP ${zip} and will not be shown again after you close this window.
+    </div>
+    
+    <div class="modal-actions">
+      <button class="btn btn-sec" onclick="closeUpsellModal()">I'll Submit As-Is</button>
+      <button class="btn" style="background: var(--red); color: #fff;" onclick="initiateStormAudit('${zip}')">Audit My Scope</button>
+    </div>
+  `;
+
+  modal.style.display = 'flex';
+  setTimeout(() => modal.classList.add('active'), 10);
+}
 function showStormAuditModal(zip) {
   const key = `upsell_seen_storm_${zip}`;
   if (sessionStorage.getItem(key)) return;
