@@ -93,7 +93,7 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
       <button class="btn" style="width: auto; padding: 16px 48px; font-size: 15px; box-shadow: 0 0 20px rgba(0,255,163,0.2);" onclick="window.location.hash='#freepreview'">
         ⚡ Run Free Zone Analysis
       </button>
-            <button class="btn btn-blue" style="width: auto; margin-top: 10px;" onclick="showWeeklyUpsellModal('99999')">TEST: Weekly Upsell Pop-up</button>
+      <button class="btn btn-blue" style="width: auto; margin-top: 10px;" onclick="showWeeklyUpsellModal('99999')">TEST: Weekly Upsell Pop-up</button>
       <button class="btn btn-blue" style="width: auto; margin-top: 10px; background: var(--red);" onclick="showStormAuditModal('99999')">TEST: Storm Audit Pop-up</button>
     </div>
     
@@ -122,16 +122,15 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
 
     </div>
   </section>
+
   <!-- CAT INTELLIGENCE -->
-      <!-- CAT INTELLIGENCE -->
-    <!-- CAT INTELLIGENCE -->
   <section id="tab-cat" class="tab">
     <div id="cat-header">
       <h1>CAT Intelligence</h1>
       <p class="lead">Enter a ZIP and intent. Free preview returns only verified weather intelligence — never simulated.</p>
     </div>
 
-        <div id="stage-triage" class="card">
+    <div id="stage-triage" class="card">
       <form id="unified-form">
         <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: start;">
           
@@ -184,45 +183,45 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
     <div id="stage-verify" class="card" style="display:none;border-top:4px solid var(--amber);"><div id="verify-body"></div></div>
     <div id="stage-report" class="card" style="display:none;border-top:4px solid var(--green);"><div id="report-body"></div></div>
   </section>  
+
   <!-- STORM AUDIT -->
-  <!-- STORM AUDIT -->
-<section id="tab-storm" class="tab">
-  <h1>Storm Audit</h1>
-  <p class="lead">Code-compliance review of prepared scope. Maximize your claim value before submission.</p>
+  <section id="tab-storm" class="tab">
+    <h1>Storm Audit</h1>
+    <p class="lead">Code-compliance review of prepared scope. Maximize your claim value before submission.</p>
 
-  <div class="card" style="border-top: 4px solid var(--red);">
-    <div class="loss-box" style="border-color: var(--red);">
-      <div class="loss-title" style="color: var(--red);">⚠️ THE COST OF AN INCOMPLETE SCOPE</div>
-      <div class="loss-item">🔒 Missing Xactimate codes: <strong>30-50% reduction in claim value.</strong></div>
-      <div class="loss-item">🔒 Unverified general conditions: <strong>$15K-$40K per roof left on the table.</strong></div>
-      <div class="loss-item">🔒 Adjuster pushback: <strong>Delayed payments and lost margins.</strong></div>
-      <div class="loss-big" style="color: var(--red);">TOTAL LEAKAGE: $33,000 - $95,000 PER ROOF</div>
+    <div class="card" style="border-top: 4px solid var(--red);">
+      <div class="loss-box" style="border-color: var(--red);">
+        <div class="loss-title" style="color: var(--red);">⚠️ THE COST OF AN INCOMPLETE SCOPE</div>
+        <div class="loss-item">🔒 Missing Xactimate codes: <strong>30-50% reduction in claim value.</strong></div>
+        <div class="loss-item">🔒 Unverified general conditions: <strong>$15K-$40K per roof left on the table.</strong></div>
+        <div class="loss-item">🔒 Adjuster pushback: <strong>Delayed payments and lost margins.</strong></div>
+        <div class="loss-big" style="color: var(--red);">TOTAL LEAKAGE: $33,000 - $95,000 PER ROOF</div>
+      </div>
+      
+      <div class="info-box" style="margin-top: 16px;">
+        <strong>Why we do this:</strong> You have already mobilized your crews. The last thing you need is for the adjuster to deny half of your line items because they are missing local code upgrades or depreciation calculations. Our Storm Audit scans your scope against live municipal codes and current material pricing to ensure you collect every dollar you are owed.
+      </div>
     </div>
-    
-    <div class="info-box" style="margin-top: 16px;">
-      <strong>Why we do this:</strong> You have already mobilized your crews. The last thing you need is for the adjuster to deny half of your line items because they are missing local code upgrades or depreciation calculations. Our Storm Audit scans your scope against live municipal codes and current material pricing to ensure you collect every dollar you are owed.
-    </div>
-  </div>
 
-  <div class="card">
-    <h3 class="section-label">Submit Your Scope for Audit</h3>
-    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Upload your PDF scope to a Google Drive folder, ensure it is shared as "Anyone with the link can view", and paste the link below.</p>
-    
-    <div class="form-row">
-      <div class="form-group"><label>Target ZIP</label><input id="storm-zip" placeholder="e.g., 75062" required></div>
-      <div class="form-group"><label>State</label><input id="storm-state" placeholder="e.g., TX" required></div>
+    <div class="card">
+      <h3 class="section-label">Submit Your Scope for Audit</h3>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Upload your PDF scope to a Google Drive folder, ensure it is shared as "Anyone with the link can view", and paste the link below.</p>
+      
+      <div class="form-row">
+        <div class="form-group"><label>Target ZIP</label><input id="storm-zip" placeholder="e.g., 75062" required></div>
+        <div class="form-group"><label>State</label><input id="storm-state" placeholder="e.g., TX" required></div>
+      </div>
+      <div class="form-group"><label>Google Drive Folder Link</label><input id="storm-link" placeholder="https://drive.google.com/drive/folders/..." required></div>
+      
+      <div id="storm-error" style="margin-bottom:12px;"></div>
+      <button class="btn btn-red" style="background: var(--red); color: #fff; width: 100%;" onclick="submitStormAudit()">🔍 Submit Scope for Audit ($3,500)</button>
     </div>
-    <div class="form-group"><label>Google Drive Folder Link</label><input id="storm-link" placeholder="https://drive.google.com/drive/folders/..." required></div>
-    
-    <div id="storm-error" style="margin-bottom:12px;"></div>
-    <button class="btn btn-red" style="background: var(--red); color: #fff; width: 100%;" onclick="submitStormAudit()">🔍 Submit Scope for Audit ($3,500)</button>
-  </div>
 
-  <div class="card">
-    <h3 class="section-label">My Storm Audit Reports</h3>
-    <div id="storm-reports-list">Loading…</div>
-  </div>
-</section>
+    <div class="card">
+      <h3 class="section-label">My Storm Audit Reports</h3>
+      <div id="storm-reports-list">Loading…</div>
+    </div>
+  </section>
 
   <!-- ADMIN CONSOLE -->
   <section id="tab-admin" class="tab">
@@ -281,6 +280,13 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
 </main>
 </div>
 
+<!-- UPSELL MODAL CONTAINER -->
+<div id="upsell-modal" style="position: fixed; inset: 0; background: rgba(5, 8, 15, 0.85); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px);">
+  <div id="upsell-modal-content" style="background: #0b101b; border: 1px solid var(--blue); border-radius: 12px; max-width: 560px; width: 100%; padding: 28px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+    <!-- Content injected by JS -->
+  </div>
+</div>
+
 <script>
 /* ============================================================
    CONFIGURE: paste your deployed /exec URL below.
@@ -301,7 +307,6 @@ async function apiGet(action, params = {}) {
   const merged = { action, ...params };
   if (S.adminKey) merged.admin_key = S.adminKey;
   
-  // AUTO-BYPASS: If ?admin=true is in the URL, tell the backend to bypass auth
   if (window.location.search.includes('admin=true')) {
     merged.test_bypass = 'true';
   }
@@ -314,7 +319,6 @@ async function apiGet(action, params = {}) {
 async function apiPost(payload = {}) {
   if (S.adminKey && !payload.admin_key) payload.admin_key = S.adminKey;
   
-  // AUTO-BYPASS: Same for POST
   if (window.location.search.includes('admin=true')) {
     payload.test_bypass = 'true';
   }
@@ -345,19 +349,15 @@ function switchTab(id, el, updateHash = true) {
     }
   }
 
-  // --- NEW: STORM AUDIT INTERCEPT ---
-  // If they navigate to the Storm Audit tab, and they have a ZIP context, show the pop-up
   if (id === 'tab-storm' && S.zip && !sessionStorage.getItem('upsell_seen_storm_' + S.zip)) {
-    setTimeout(() => { showStormAuditModal(S.zip); }, 800); // Small delay for smooth transition
+    setTimeout(() => { showStormAuditModal(S.zip); }, 800);
   }
-  // ----------------------------------
 }
 
 /* ---------- Health ---------- */
 async function loadHealth() {
   try {
     const r = await apiGet('health');
-    // Check if elements exist to prevent console errors on the new landing page
     const backendEl = document.getElementById('health-backend');
     if (backendEl) backendEl.textContent = r.success ? `✅ v${r.version}` : '❌ Offline';
     
@@ -365,7 +365,7 @@ async function loadHealth() {
     if (modeEl) modeEl.textContent = r.preview_mode || '—';
     
     const factorsEl = document.getElementById('health-factors');
-    if (factorsEl) factorsEl.textContent = `${(r.preview_factors || []).length} / ${r.canonical_factor_count || 13}`;
+    if (factorsEl) factorsEl.textContent = `${(r.preview_factors || []).length} / ${r.canonical_factor_count || 14}`;
   } catch {
     const backendEl = document.getElementById('health-backend');
     if (backendEl) backendEl.textContent = '❌ Unreachable';
@@ -438,6 +438,7 @@ document.getElementById('unified-form').addEventListener('submit', async (e) => 
     btn.textContent = '⚡ Run Free Preview / ⚖️ Compare Zones';
   }
 });
+
 function renderPreview(data) {
   ['stage-triage','stage-preflight','stage-purchase','stage-verify','stage-report'].forEach(id => {
     const el = document.getElementById(id);
@@ -538,7 +539,6 @@ function renderComparison(data) {
   const body = document.getElementById('preview-body');
   
   try {
-    // Safe fallbacks in case the backend data is missing
     const zA = data.zip_a || {};
     const zB = data.zip_b || {};
     const factorsA = zA.factors || {};
@@ -595,11 +595,11 @@ function renderComparison(data) {
       <button class="btn-sec" onclick="backToTriage()">← New Search</button>`;
       
   } catch (err) {
-    // If it crashes, show the error on screen instead of a black box
     body.innerHTML = `<div class="err-box">Comparison Render Error: ${esc(err.message)}</div>`;
     console.error("Render Error:", err);
   }
 }
+
 function showComparisonPurchase(zipA, zipB) {
   S.mode = 'COMPARE';
   S.zip = zipA;
@@ -608,7 +608,6 @@ function showComparisonPurchase(zipA, zipB) {
 }
         
 async function checkPreflight() {
-  // FAST TRACK FOR ADMIN
   if (sessionStorage.getItem('optima_admin_ip_bypass') === 'true') {
     document.getElementById('stage-preview').style.display = 'none';
     showPurchaseStage();
@@ -645,7 +644,6 @@ async function checkPreflight() {
 function backToTriage() { 
   hideAllStages(); 
   document.getElementById('stage-triage').style.display = 'block'; 
-  // Show the header when returning to triage
   const header = document.getElementById('cat-header');
   if (header) header.style.display = 'block';
 }
@@ -655,7 +653,6 @@ function hideAllStages() {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
-  // Hide the header when viewing stages
   const header = document.getElementById('cat-header');
   if (header) header.style.display = 'none';
 }
@@ -673,7 +670,6 @@ async function showPurchaseStage() {
     S.paymentDetails = r.details || null;
     renderPurchaseForm();
     
-    // THE FIX: Target the main scrollable viewport and scroll to the new element
     setTimeout(() => {
       const mainViewport = document.querySelector('.main');
       if (mainViewport && stage) {
@@ -682,22 +678,27 @@ async function showPurchaseStage() {
           behavior: 'smooth'
         });
       }
-    }, 150); // Small delay to ensure DOM is painted
-
+    }, 150);
   } catch (err) {
     body.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
   }
 }
+
 function renderPurchaseForm() {
   const body = document.getElementById('purchase-body');
   
-  // Dynamic pricing and labels based on the mode
   let price = '$7,000';
   let label = 'Unlock Full 14-Factor CAT Intelligence';
   
   if (S.mode === 'COMPARE') {
     price = '$14,000';
     label = 'Unlock Full 14-Factor Comparison (Dual Zone)';
+  } else if (S.intent === 'WEEKLY_TRACKING' && S.previewData && S.previewData.unlock) {
+    price = S.previewData.unlock.price_usd ? '$' + Number(S.previewData.unlock.price_usd).toLocaleString() : '$18,750';
+    label = S.previewData.unlock.label || 'Weekly Deployment Tracking';
+  } else if (S.intent === 'STORM_AUDIT' && S.previewData && S.previewData.unlock) {
+    price = '$3,500';
+    label = 'Storm Audit (Per Roof)';
   } else if (S.previewData && S.previewData.unlock) {
     price = S.previewData.unlock.price_usd ? '$' + Number(S.previewData.unlock.price_usd).toLocaleString() : '$7,000';
     label = S.previewData.unlock.label || 'Unlock Full 14-Factor CAT Intelligence';
@@ -729,7 +730,7 @@ function renderPurchaseForm() {
     bankHtml = `<div class="warn-box"><div class="warn-title">Banking Details Not Configured</div><p style="font-size:13px;color:var(--text-muted);">Contact support before wiring funds. The backend's OPTIMA_BANK_* Script Properties are not yet populated.</p></div>`;
   }
 
-    body.innerHTML = `
+  body.innerHTML = `
     <h3 class="section-label" style="color:var(--green);">${esc(label)} — ${esc(price)}</h3>
     <p style="font-size:13px;color:var(--text-muted);margin:8px 0 16px;">Enter your business details below. Your payment will be manually verified within 2 business hours.</p>
     <div class="form-row">
@@ -783,7 +784,6 @@ async function submitPurchase() {
   btn.innerHTML = '<span class="spinner"></span>Submitting...';
 
   try {
-    // 1. Get the Admin IP
     let ip = '';
     try {
       const ipRes = await fetch('https://api.ipify.org?format=json');
@@ -791,7 +791,6 @@ async function submitPurchase() {
       ip = ipData.ip;
     } catch(e) { console.log("IP fetch failed", e); }
 
-    // 2. DYNAMIC SERVICE & TIER LOGIC
     let serviceType = 'CAT';
     let tierType = 'per_zone';
 
@@ -805,7 +804,6 @@ async function submitPurchase() {
       tierType = 'compare_2_zones';
     }
 
-    // 3. Create the client
     const cr = await apiPost({
       action: 'createClient', 
       business_name: business, 
@@ -825,11 +823,9 @@ async function submitPurchase() {
     S.client = cr.client;
     document.getElementById('sidebar-name').textContent = business;
     
-    // Update sidebar tier label based on what they bought
     const tierLabel = serviceType === 'WEEKLY' ? 'Weekly Tracking' : (tierType === 'compare_2_zones' ? 'CAT Compare' : 'CAT Per-Zone');
     document.getElementById('sidebar-tier').textContent = tierLabel;
 
-    // 4. Log the payment
     const pr = await apiPost({
       action: 'logPayment',
       client_id: S.client.client_id,
@@ -949,6 +945,7 @@ async function checkPaymentStatusNow() {
     }
   }
 }
+
 /* ---------- Full Report ---------- */
 async function loadFullReport() {
   hideAllStages();
@@ -956,14 +953,13 @@ async function loadFullReport() {
   const body = document.getElementById('report-body');
   body.innerHTML = '<p><span class="spinner"></span>Rendering full report…</p>';
   
-  // Check the URL parameter directly. If ?admin=true is present, bypass is active.
   const urlParams = new URLSearchParams(window.location.search);
   const isAdmin = urlParams.get('admin') === 'true';
 
   try {
     const r = await apiGet('getFullReport', {
       zip: S.zip, 
-      zip_b: S.zipB, // Pass the second zip if it exists
+      zip_b: S.zipB,
       report_token: S.reportToken, 
       intent: S.intent,
       force_report: isAdmin
@@ -979,7 +975,6 @@ async function loadFullReport() {
       return;
     }
 
-        // Helper to render a single zone's table
     const renderZone = (zoneData, title) => {
       const factors = zoneData.factors || [];
       const rows = factors.map(f => `
@@ -992,7 +987,6 @@ async function loadFullReport() {
         
       const vc = zoneData.verdict === 'DEPLOY' ? 'bg-green' : zoneData.verdict && zoneData.verdict.indexOf('SELECTIVE') >= 0 ? 'bg-amber' : 'bg-red';
       
-      // --- DYNAMIC UPSELL HTML ---
       const isHold = (zoneData.verdict === 'HOLD' || zoneData.verdict === 'NO_EVENT');
       
       const upsellTitle = isHold ? '📡 Monitor This Zone for the Next Storm' : '📈 Ready to Deploy?';
@@ -1013,7 +1007,6 @@ async function loadFullReport() {
           </div>
           
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-            <!-- Option 1 -->
             <div style="background: #03060c; border: 1px solid var(--border-hairline); padding: 16px; border-radius: 6px; text-align: center;">
               <h4 style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px;">Option 1: 30-Day Upfront</h4>
               <div style="font-size: 24px; font-weight: 900; color: var(--blue); margin-bottom: 8px;">$37,500</div>
@@ -1021,7 +1014,6 @@ async function loadFullReport() {
               <button class="btn btn-blue" style="padding: 10px; font-size: 12px;" onclick="initiateWeeklyUpsell('${zoneData.zip}', 'weekly_30_upfront', 37500)">${btnText1}</button>
             </div>
             
-            <!-- Option 2 -->
             <div style="background: #03060c; border: 1px solid var(--border-hairline); padding: 16px; border-radius: 6px; text-align: center;">
               <h4 style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px;">Option 2: Phased</h4>
               <div style="font-size: 24px; font-weight: 900; color: var(--blue); margin-bottom: 8px;">$18,750</div>
@@ -1054,7 +1046,6 @@ async function loadFullReport() {
         </div>`;
     };
 
-    // Check if it's a comparison or single report
     if (r.data.mode === 'FULL_COMPARISON' && r.data.zone_b) {
       body.innerHTML = `
         <div style="text-align:center; margin-bottom: 20px;">
@@ -1064,42 +1055,33 @@ async function loadFullReport() {
         ${renderZone(r.data, 'Primary Zone')}
         ${renderZone(r.data.zone_b, 'Comparison Zone')}
         <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">${esc(r.data.disclaimer || '')}</p>`;
-        } else {
-      // Single Zone Report
+    } else {
       body.innerHTML = `
         ${renderZone(r.data, 'Full Report')}
         <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">${esc(r.data.disclaimer || '')}</p>`;
     }
 
-    // --- UPSELL TRIGGER ---
-    // Wait 6 seconds to let them read the report, then show the one-time pop-up
     if (!sessionStorage.getItem(`upsell_seen_weekly_${S.zip}`)) {
       setTimeout(() => { showWeeklyUpsellModal(S.zip); }, 6000);
     }
-    // ----------------------
 
   } catch (err) {
     body.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
   }
+} // <--- THIS WAS THE MISSING BRACE
 
 async function initiateWeeklyUpsell(zip, tier, price) {
-  // 1. Set the state for the purchase screen
   S.zip = zip;
   S.intent = 'WEEKLY_TRACKING';
-  S.weeklyTier = tier; // Save the tier so submitPurchase can use it
-  
-  // 2. Create a mock previewData so the purchase form renders the right price
   S.previewData = {
     unlock: {
       price_usd: price,
       label: tier === 'weekly_30_upfront' ? '30-Day Deployment Tracking' : '15-Day Phase 1 Tracking'
     }
   };
-  
-  // 3. Show the payment stage
+  S.weeklyTier = tier; 
   showPurchaseStage();
 }
-  
   
 function renderFullComparison(reportA, reportB) {
   const body = document.getElementById('report-body');
@@ -1109,7 +1091,6 @@ function renderFullComparison(reportA, reportB) {
   const mapB = {};
   factorsB.forEach(f => { mapB[f.id] = f; });
 
-  // Helper to determine badge color
   const getVerdictBadge = (verdict) => {
     if (!verdict) return 'bg-red';
     const v = String(verdict).toUpperCase();
@@ -1164,6 +1145,7 @@ function renderFullComparison(reportA, reportB) {
     <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">Disclaimer: CAT Intelligence uses current zone-level operational intelligence and recorded historical outcomes. It does not represent a property inspection or guarantee a financial result. The final deployment decision always rests with your roofing company.</p>
   `;
 }
+
 function showHistoricalBaseline(reportToken) {
   hideAllStages();
   S.reportToken = reportToken;
@@ -1232,15 +1214,14 @@ async function submitBaselineData() {
   btn.innerHTML = '<span class="spinner"></span>Processing baseline data...';
 
   try {
-    // Check if we have a client_id, if not, use the API to get it from the token
     let clientId = S.client ? S.client.client_id : null;
     
-        const r = await apiPost({
+    const r = await apiPost({
       action: 'submitManualClientData',
       client_id: S.client ? S.client.client_id : null,
       integration_id: S.integrationId,
       zone_zip: S.zip,
-      zone_zip_b: S.zipB || '', // <--- PASS THE SECOND ZIP
+      zone_zip_b: S.zipB || '',
       report_token: S.reportToken, 
       avg_days_to_cash: Number(document.getElementById('crm-cash').value),
       win_rate: Number(document.getElementById('crm-win').value),
@@ -1260,6 +1241,7 @@ async function submitBaselineData() {
     btn.textContent = 'Submit Data & Generate Report';
   }
 }   
+
 /* ---------- Billing tab (backend-fetched) ---------- */
 async function loadBilling() {
   const body = document.getElementById('billing-body');
@@ -1423,25 +1405,18 @@ loadHealth();
 loadBilling();
 if (S.adminKey) verifyAdminSession();
 
-/* ---------- Bootstrap & URL Routing ---------- */
-loadHealth();
-loadBilling();
-if (S.adminKey) verifyAdminSession();
-
-// Function to handle deep links (e.g., #freepreview)
 function handleHashRouting() {
   const hash = window.location.hash.toLowerCase();
   
   if (hash === '#freepreview' || hash === '#cat' || hash === '#intelligence') {
     const catNav = document.querySelector('[data-tab="tab-cat"]');
-    // Pass 'false' to stop it from overwriting #freepreview
     switchTab('tab-cat', catNav, false); 
     backToTriage(); 
   } 
   else if (hash === '#billing') {
     switchTab('tab-billing', document.querySelector('[data-tab="tab-billing"]'), false);
   }
-  else if (hash === '#https://docs.google.com/document/d/1YYmXo-Kb-FOz6318bc_11ZFiA4Tz4beXf95iv1ZlpK4/edit?usp=sharing') {
+  else if (hash === '#storm') {
     switchTab('tab-storm', document.querySelector('[data-tab="tab-storm"]'), false);
   }
   else if (hash === '#admin') {
@@ -1449,22 +1424,19 @@ function handleHashRouting() {
     else alert("Admin login required.");
   }
   else {
-    // Default to home if no hash
     switchTab('tab-home', document.querySelector('[data-tab="tab-home"]'), false);
   }
 }
 
-// Run on initial load
 document.addEventListener('DOMContentLoaded', () => {
   handleHashRouting();
 });
 
-// Run when the hash changes in the URL bar
 window.addEventListener('hashchange', handleHashRouting);
+
 async function logDeploymentOutcome(recommendationId, zip) {
-  // Simple prompts to capture the reality
   const revenue = prompt("What was the actual revenue generated from this deployment?", "150000");
-  if (revenue === null) return; // User cancelled
+  if (revenue === null) return;
   
   const winRate = prompt("What was your close rate/win rate in this zone? (0-100)", "35");
   if (winRate === null) return;
@@ -1496,10 +1468,9 @@ async function logDeploymentOutcome(recommendationId, zip) {
     alert("Error: " + err.message);
   }
 }
-/* ---------- ADMIN IP BYPASS ---------- */
+
 async function checkAdminIpBypass() {
   try {
-    // 1. Check for URL parameter override (?admin=true)
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('admin') === 'true') {
       document.getElementById('frm-email').removeAttribute('required');
@@ -1511,7 +1482,6 @@ async function checkAdminIpBypass() {
       return;
     }
 
-    // 2. Check by IP address
     const res = await fetch('https://api.ipify.org?format=json');
     const data = await res.json();
     const currentIp = data.ip;
@@ -1531,7 +1501,7 @@ async function checkAdminIpBypass() {
     console.log("Admin IP check failed", err);
   }
 }
-// Run this when the page loads
+
 document.addEventListener('DOMContentLoaded', checkAdminIpBypass);
 
 async function runComparison() {
@@ -1547,17 +1517,14 @@ async function runComparison() {
   out.innerHTML = '<p style="font-size:13px;"><span class="spinner"></span>Analyzing both zones against live data... (This may take 20-30 seconds)</p>';
 
   try {
-    // apiGet automatically includes the Admin Key if you are logged in
     const r = await apiGet('compareZones', { zip_a: zipA, zip_b: zipB });
     
     if (!r.success) throw new Error(r.error || 'Comparison failed');
 
-    // Build the HTML for the comparison table
     const buildRow = (fA, fB) => {
       const statusA = fA && fA.score !== null ? fA.score : '—';
       const statusB = fB && fB.score !== null ? fB.score : '—';
       
-      // Determine winner (higher score is better, except for risk factors)
       let winnerA = false, winnerB = false;
       if (fA && fB && fA.score !== null && fB.score !== null) {
         if (fA.score > fB.score) winnerA = true;
@@ -1576,7 +1543,6 @@ async function runComparison() {
     const factorsA = r.zip_a.factors || {};
     const factorsB = r.zip_b.factors || {};
 
-    // Loop through all 14 factors to build rows
     const factorIds = ['hail','wind','rain','envelope_age','material_grid','envelope_density','permit_latency','code_rigidity','coverage_economics','labor','competitor_saturation','zone_disaster_frequency','historical_outcome','cash_conversion'];
     
     factorIds.forEach(id => {
@@ -1618,21 +1584,6 @@ async function runComparison() {
   } catch (err) {
     out.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
   }
-}  
-
-async function initiateWeeklyUpsell(zip, tier, price) {
-  S.zip = zip;
-  S.intent = 'WEEKLY_TRACKING';
-  S.previewData = {
-    unlock: {
-      price_usd: price,
-      label: tier === 'weekly_30_upfront' ? '30-Day Deployment Tracking' : '15-Day Phase 1 Tracking'
-    }
-  };
-  
-  // Store the tier so it gets passed to the payment processor
-  S.weeklyTier = tier; 
-  showPurchaseStage();
 }
 
 /* ========================================================
