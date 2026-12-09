@@ -1886,7 +1886,25 @@ function initiateStormAudit(zip) {
   // Show the payment stage
   showPurchaseStage();
 }
+/* ---------- DEVELOPER TEST MODE FOR MODALS ---------- */
+const urlParams = new URLSearchParams(window.location.search);
+const testModal = urlParams.get('test_modal');
+const testZip = urlParams.get('zip') || '75062';
+
+if (testModal) {
+  // Set a dummy ZIP so the modal knows what to display
+  S.zip = testZip;
   
+  // Wait 1 second for the page to load, then pop the modal
+  setTimeout(() => {
+    if (testModal === 'weekly') {
+      showWeeklyUpsellModal(testZip);
+    } else if (testModal === 'storm') {
+      showStormAuditModal(testZip);
+    }
+  }, 1000);
+}
+/* -------------------------------------------------- */  
 </script>
 </body>
 </html>
