@@ -1081,7 +1081,6 @@ async function loadFullReport() {
   } catch (err) {
     body.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
   }
-}
 
 async function initiateWeeklyUpsell(zip, tier, price) {
   // 1. Set the state for the purchase screen
