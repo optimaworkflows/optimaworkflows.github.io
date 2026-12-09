@@ -1635,9 +1635,13 @@ async function initiateWeeklyUpsell(zip, tier, price) {
   showPurchaseStage();
 }
 
+/* ========================================================
+   UPSELL MODALS & TEST TRIGGERS
+   ======================================================== */
+
 function showWeeklyUpsellModal(zip) {
   const key = `upsell_seen_weekly_${zip}`;
-  if (sessionStorage.getItem(key)) return; // ZIP Lock: Don't show if already seen
+  if (sessionStorage.getItem(key)) return;
   sessionStorage.setItem(key, 'true');
 
   const modal = document.getElementById('upsell-modal');
@@ -1691,54 +1695,10 @@ function showWeeklyUpsellModal(zip) {
 function closeUpsellModal() {
   document.getElementById('upsell-modal').style.display = 'none';
 }
-  
-async function submitStormAudit() {
-  document.getElementById('storm-error').innerHTML = '';
-  const zip = document.getElementById('storm-zip').value.trim();
-  const state = document.getElementById('storm-state').value.trim();
-  const link = document.getElementById('storm-link').value.trim();
 
-  if (!zip || !state || !link) {
-    showErr('storm-error', 'All fields are required.');
-    return;
-  }
-
-  const btn = event.target;
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>Queuing scope...';
-
-  try {
-    // Note: We pass 'TEST_CLIENT' if S.client is missing for testing purposes
-    const r = await apiPost({
-      action: 'submitStormAudit',
-      client_id: S.client ? S.client.client_id : 'TEST_CLIENT',
-      target_zip: zip,
-      state: state,
-      scope_link: link
-    });
-
-    if (!r.success) throw new Error(r.error || 'Submission failed');
-    
-    alert('Scope queued successfully. Findings will appear in your dashboard shortly.');
-    document.getElementById('storm-link').value = '';
-    // Here you would usually call a function to refresh the reports list
-  } catch (err) {
-    showErr('storm-error', err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '🔍 Submit Scope for Audit ($3,500)';
-  }
-}  
-<!-- UPSELL MODAL CONTAINER (Keep hidden by default) -->
-<div id="upsell-modal" style="position: fixed; inset: 0; background: rgba(5, 8, 15, 0.85); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px);">
-  <div id="upsell-modal-content" style="background: #0b101b; border: 1px solid var(--blue); border-radius: 12px; max-width: 560px; width: 100%; padding: 28px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
-    <!-- The JavaScript will inject the content here -->
-  </div>
-</div>  
-
- function showStormAuditModal(zip) {
+function showStormAuditModal(zip) {
   const key = `upsell_seen_storm_${zip}`;
-  if (sessionStorage.getItem(key)) return; // ZIP Lock: Don't show if already seen
+  if (sessionStorage.getItem(key)) return;
   sessionStorage.setItem(key, 'true');
 
   const modal = document.getElementById('upsell-modal');
@@ -1752,7 +1712,7 @@ async function submitStormAudit() {
     </h2>
     
     <div style="background: rgba(255,82,82,0.05); border: 1px solid rgba(255,82,82,0.3); border-radius: 6px; padding: 14px; margin-bottom: 16px;">
-      <div style="font-size: 12px; color: var(--red); font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">The Cost of Guessing (What happens if you submit an incomplete scope):</div>
+      <div style="font-size: 12px; color: var(--red); font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">The Cost of Guessing:</div>
       <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.8;">
         <li>• <strong>Missing Code:</strong> The AHJ rejects the permit. Your crew stops work. You lose 2 weeks of schedule.</li>
         <li>• <strong>Wrong Code:</strong> The carrier denies the supplement. You lose $15,000–$40,000 on a single roof.</li>
@@ -1768,7 +1728,6 @@ async function submitStormAudit() {
     <div style="background: #03060c; border: 1px solid var(--border-hairline); border-radius: 6px; padding: 16px; text-align: center; margin-bottom: 16px; cursor: pointer;" onclick="initiateStormAudit('${zip}')">
       <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 800;">Per-Roof Audit</div>
       <div style="font-size: 26px; font-weight: 900; color: var(--blue); margin-top: 4px;">$3,500</div>
-      <div style="font-size: 12px; color: var(--text-detail); margin-top: 4px;">Includes line-by-line compliance and dollar-value leakage</div>
     </div>
     
     <p style="font-size: 11px; color: var(--amber); text-align: center; margin-bottom: 16px;">
@@ -1783,47 +1742,32 @@ async function submitStormAudit() {
 
   modal.style.display = 'flex';
 }
-  
+
 function initiateStormAudit(zip) {
   closeUpsellModal();
-  
   S.zip = zip;
-  S.intent = 'STORM_AUDIT'; // New intent
+  S.intent = 'STORM_AUDIT';
   S.previewData = {
     unlock: {
       price_usd: 3500,
       label: 'Storm Audit (Per Roof)'
     }
   };
-  
-  // Show the payment stage
   showPurchaseStage();
 }
-/* ---------- DEVELOPER TEST MODE FOR MODALS ---------- */
+
+// --- DEVELOPER TEST MODE ---
 const urlParams = new URLSearchParams(window.location.search);
 const testModal = urlParams.get('test_modal');
 const testZip = urlParams.get('zip') || '75062';
 
 if (testModal) {
-  // Set a dummy ZIP so the modal knows what to display
   S.zip = testZip;
-  
-  // Wait 1 second for the page to load, then pop the modal
   setTimeout(() => {
-    if (testModal === 'weekly') {
-      showWeeklyUpsellModal(testZip);
-    } else if (testModal === 'storm') {
-      showStormAuditModal(testZip);
-    }
+    if (testModal === 'weekly') showWeeklyUpsellModal(testZip);
+    else if (testModal === 'storm') showStormAuditModal(testZip);
   }, 1000);
 }
-/* -------------------------------------------------- */  
-<!-- UPSELL MODAL CONTAINER -->
-<div id="upsell-modal" style="position: fixed; inset: 0; background: rgba(5, 8, 15, 0.85); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px);">
-  <div id="upsell-modal-content" style="background: #0b101b; border: 1px solid var(--blue); border-radius: 12px; max-width: 560px; width: 100%; padding: 28px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
-    <!-- Content injected by JS -->
-  </div>
-</div>  
 </script>
 </body>
 </html>
