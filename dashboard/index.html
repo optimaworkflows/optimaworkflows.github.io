@@ -791,87 +791,7 @@ async function submitPurchase() {
       ip = ipData.ip;
     } catch(e) { console.log("IP fetch failed", e); }
 
-    // 2. Create the client
-    const cr = await apiPost({
-      action: 'createClient', 
-      business_name: business, 
-      contact_name: contact,
-      email: email, 
-      phone: phone, 
-      services_owned: 'cat', 
-      tier: S.mode === 'COMPARE' ? 'compare_2_zones' : 'per_zone',
-      payment_method: S.payMethod.toLowerCase()
-    });
-    
-    if (!cr.success) throw new Error(cr.error || 'Client creation failed');
-    if (cr.existing && cr.requires_portal_login) {
-      throw new Error('An account already exists for this email. Please use a different email for testing.');
-    }
-    
-    S.client = cr.client;
-    document.getElementById('sidebar-name').textContent = business;
-    document.getElementById('sidebar-tier').textContent = S.mode === 'COMPARE' ? 'CAT Compare (2 Zones)' : 'CAT Per-Zone';
-
-    // 3. Log the payment
-        // 1. Determine the Service and Tier dynamically
-    let serviceType = 'CAT';
-    let tierType = 'per_zone';
-
-    if (S.intent === 'WEEKLY_TRACKING') {
-      serviceType = 'WEEKLY';
-      tierType = S.weeklyTier; // This is 'weekly_30_upfront' or 'weekly_15_phase1'
-    } else if (S.mode === 'COMPARE') {
-      tierType = 'compare_2_zones';
-    }
-
-    // 2. Send the payload to the backend
-    const pr = await apiPost({
-      action: 'logPayment',
-      client_id: S.client.client_id,
-      service: serviceType, // Dynamically set to 'CAT' or 'WEEKLY'
-      tier: tierType,       // Dynamically set to 'per_zone', 'compare_2_zones', or 'weekly_30_upfront'
-      zone_zip: S.zip, 
-      zone_zip_b: S.zipB || '', 
-      intent: S.intent,
-      method: S.payMethod, 
-      reference: '',
-      ip_address: ip,
-      admin_bypass: sessionStorage.getItem('optima_admin_ip_bypass') === 'true'
-    });
-    
-    if (!pr.success) throw new Error(pr.error || 'Payment logging failed');
-    S.payment = pr.payment;
-    S.statusToken = pr.status_check_token;
-
-    showVerificationStage();
-  } catch (err) {
-    showErr('purchase-error', err.message);
-  } finally {async function submitPurchase() {
-  document.getElementById('purchase-error').innerHTML = '';
-  const business = document.getElementById('pay-business').value.trim();
-  const contact = document.getElementById('pay-contact').value.trim();
-  const email = document.getElementById('pay-email').value.trim();
-  const phone = document.getElementById('pay-phone').value.trim();
-  
-  if (!business || !email) {
-    showErr('purchase-error', 'Business name and email are required.');
-    return;
-  }
-
-  const btn = event.target;
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>Submitting...';
-
-  try {
-    // 1. Get the Admin IP
-    let ip = '';
-    try {
-      const ipRes = await fetch('https://api.ipify.org?format=json');
-      const ipData = await ipRes.json();
-      ip = ipData.ip;
-    } catch(e) { console.log("IP fetch failed", e); }
-
-        // 2. DYNAMIC SERVICE & TIER LOGIC
+    // 2. DYNAMIC SERVICE & TIER LOGIC
     let serviceType = 'CAT';
     let tierType = 'per_zone';
 
@@ -892,7 +812,7 @@ async function submitPurchase() {
       contact_name: contact,
       email: email, 
       phone: phone, 
-      services_owned: serviceType.toLowerCase(), // 'cat' or 'weekly'
+      services_owned: serviceType.toLowerCase(),
       tier: tierType,
       payment_method: S.payMethod.toLowerCase()
     });
@@ -913,8 +833,8 @@ async function submitPurchase() {
     const pr = await apiPost({
       action: 'logPayment',
       client_id: S.client.client_id,
-      service: serviceType,       // 'CAT' or 'WEEKLY'
-      tier: tierType,             // 'per_zone', 'compare_2_zones', 'weekly_30_upfront', etc.
+      service: serviceType,       
+      tier: tierType,             
       zone_zip: S.zip, 
       zone_zip_b: S.zipB || '', 
       intent: S.intent,
@@ -932,10 +852,6 @@ async function submitPurchase() {
   } catch (err) {
     showErr('purchase-error', err.message);
   } finally {
-    btn.disabled = false;
-    btn.textContent = '✅ I\'ve Made Payment — Submit';
-  }
-}
     btn.disabled = false;
     btn.textContent = '✅ I\'ve Made Payment — Submit';
   }
