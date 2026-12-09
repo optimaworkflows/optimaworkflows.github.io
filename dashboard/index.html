@@ -1757,17 +1757,19 @@ function initiateStormAudit(zip) {
 }
 
 // --- DEVELOPER TEST MODE ---
-const urlParams = new URLSearchParams(window.location.search);
-const testModal = urlParams.get('test_modal');
-const testZip = urlParams.get('zip') || '75062';
+(function() {
+  const testParams = new URLSearchParams(window.location.search);
+  const testModal = testParams.get('test_modal');
+  const testZip = testParams.get('zip') || '75062';
 
-if (testModal) {
-  S.zip = testZip;
-  setTimeout(() => {
-    if (testModal === 'weekly') showWeeklyUpsellModal(testZip);
-    else if (testModal === 'storm') showStormAuditModal(testZip);
-  }, 1000);
-}
+  if (testModal) {
+    S.zip = testZip;
+    setTimeout(() => {
+      if (testModal === 'weekly') showWeeklyUpsellModal(testZip);
+      else if (testModal === 'storm') showStormAuditModal(testZip);
+    }, 1000);
+  }
+})();
 </script>
 </body>
 </html>
