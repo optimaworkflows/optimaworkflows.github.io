@@ -335,7 +335,6 @@ function switchTab(id, el, updateHash = true) {
   tab.classList.add('active');
   if (el) el.classList.add('active');
   
-  // Only update the URL hash if updateHash is true
   if (updateHash) {
     if (history.pushState) {
       history.pushState(null, null, '#' + id);
@@ -343,6 +342,13 @@ function switchTab(id, el, updateHash = true) {
       window.location.hash = id;
     }
   }
+
+  // --- NEW: STORM AUDIT INTERCEPT ---
+  // If they navigate to the Storm Audit tab, and they have a ZIP context, show the pop-up
+  if (id === 'tab-storm' && S.zip && !sessionStorage.getItem('upsell_seen_storm_' + S.zip)) {
+    setTimeout(() => { showStormAuditModal(S.zip); }, 800); // Small delay for smooth transition
+  }
+  // ----------------------------------
 }
 
 /* ---------- Health ---------- */
@@ -863,13 +869,16 @@ async function submitPurchase() {
       ip = ipData.ip;
     } catch(e) { console.log("IP fetch failed", e); }
 
-    // 2. DYNAMIC SERVICE & TIER LOGIC
+        // 2. DYNAMIC SERVICE & TIER LOGIC
     let serviceType = 'CAT';
     let tierType = 'per_zone';
 
     if (S.intent === 'WEEKLY_TRACKING') {
       serviceType = 'WEEKLY';
-      tierType = S.weeklyTier || 'weekly_15_phase1'; // Fallback if missing
+      tierType = S.weeklyTier || 'weekly_15_phase1'; 
+    } else if (S.intent === 'STORM_AUDIT') {
+      serviceType = 'STORM';
+      tierType = 'per_roof';
     } else if (S.mode === 'COMPARE') {
       tierType = 'compare_2_zones';
     }
@@ -1137,12 +1146,24 @@ async function loadFullReport() {
         ${renderZone(r.data, 'Primary Zone')}
         ${renderZone(r.data.zone_b, 'Comparison Zone')}
         <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">${esc(r.data.disclaimer || '')}</p>`;
-    } else {
+        } else {
       // Single Zone Report
       body.innerHTML = `
         ${renderZone(r.data, 'Full Report')}
         <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">${esc(r.data.disclaimer || '')}</p>`;
     }
+
+    // --- UPSELL TRIGGER ---
+    // Wait 6 seconds to let them read the report, then show the one-time pop-up
+    if (!sessionStorage.getItem(`upsell_seen_weekly_${S.zip}`)) {
+      setTimeout(() => { showWeeklyUpsellModal(S.zip); }, 6000);
+    }
+    // ----------------------
+
+  } catch (err) {
+    body.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
+  }
+}
 
   } catch (err) {
     body.innerHTML = `<div class="err-box">${esc(err.message)}</div>`;
@@ -1700,6 +1721,64 @@ async function initiateWeeklyUpsell(zip, tier, price) {
   S.weeklyTier = tier; 
   showPurchaseStage();
 }
+
+function showWeeklyUpsellModal(zip) {
+  const key = `upsell_seen_weekly_${zip}`;
+  if (sessionStorage.getItem(key)) return; // ZIP Lock: Don't show if already seen
+  sessionStorage.setItem(key, 'true');
+
+  const modal = document.getElementById('upsell-modal');
+  const content = document.getElementById('upsell-modal-content');
+
+  content.innerHTML = `
+    <button onclick="closeUpsellModal()" style="position: absolute; top: 12px; right: 16px; background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer;">×</button>
+    
+    <h2 style="font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 12px; line-height: 1.3;">
+      Your Deployment Decision Is Only Valid for Today.
+    </h2>
+    
+    <div style="background: rgba(255,82,82,0.05); border: 1px solid rgba(255,82,82,0.3); border-radius: 6px; padding: 14px; margin-bottom: 16px;">
+      <div style="font-size: 12px; color: var(--red); font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">What happens if you don't track this ZIP?</div>
+      <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.8;">
+        <li>• <strong>Day 3:</strong> A competitor pulls 20 permits. You don't know.</li>
+        <li>• <strong>Day 7:</strong> Permit office backlog. Crew sits idle.</li>
+        <li>• <strong>Day 12:</strong> A second storm hits 10 miles north.</li>
+      </ul>
+    </div>
+    
+    <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;">
+      <strong>Weekly Deployment Tracking</strong> gives you daily intelligence on permit velocity and competitor saturation for ZIP <strong>${zip}</strong>.
+    </p>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+      <div style="background: #03060c; border: 1px solid var(--border-hairline); border-radius: 6px; padding: 14px; text-align: center; cursor: pointer;" onclick="initiateWeeklyUpsell('${zip}', 'weekly_30_upfront', 37500)">
+        <div style="font-size: 12px; color: var(--text-muted);">30-Day Upfront</div>
+        <div style="font-size: 22px; font-weight: 900; color: var(--blue);">$37,500</div>
+      </div>
+      <div style="background: #03060c; border: 1px solid var(--border-hairline); border-radius: 6px; padding: 14px; text-align: center; cursor: pointer;" onclick="initiateWeeklyUpsell('${zip}', 'weekly_15_phase1', 18750)">
+        <div style="font-size: 12px; color: var(--text-muted);">Phased</div>
+        <div style="font-size: 22px; font-weight: 900; color: var(--blue);">$18,750</div>
+        <div style="font-size: 11px; color: var(--text-detail);">2nd payment on Day 16</div>
+      </div>
+    </div>
+    
+    <p style="font-size: 11px; color: var(--amber); text-align: center; margin-bottom: 16px;">
+      ⏳ This offer is tied to ZIP ${zip} and will not be shown again after you close this window.
+    </p>
+    
+    <div style="display: flex; gap: 10px;">
+      <button class="btn btn-blue" style="flex: 1;" onclick="initiateWeeklyUpsell('${zip}', 'weekly_30_upfront', 37500)">Lock In 30-Day Tracking</button>
+      <button class="btn-sec" style="flex: 1;" onclick="closeUpsellModal()">No Thanks</button>
+    </div>
+  `;
+
+  modal.style.display = 'flex';
+}
+
+function closeUpsellModal() {
+  document.getElementById('upsell-modal').style.display = 'none';
+}
+  
 async function submitStormAudit() {
   document.getElementById('storm-error').innerHTML = '';
   const zip = document.getElementById('storm-zip').value.trim();
@@ -1737,6 +1816,77 @@ async function submitStormAudit() {
     btn.textContent = '🔍 Submit Scope for Audit ($3,500)';
   }
 }  
+<!-- UPSELL MODAL CONTAINER (Keep hidden by default) -->
+<div id="upsell-modal" style="position: fixed; inset: 0; background: rgba(5, 8, 15, 0.85); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px);">
+  <div id="upsell-modal-content" style="background: #0b101b; border: 1px solid var(--blue); border-radius: 12px; max-width: 560px; width: 100%; padding: 28px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+    <!-- The JavaScript will inject the content here -->
+  </div>
+</div>  
+
+ function showStormAuditModal(zip) {
+  const key = `upsell_seen_storm_${zip}`;
+  if (sessionStorage.getItem(key)) return; // ZIP Lock: Don't show if already seen
+  sessionStorage.setItem(key, 'true');
+
+  const modal = document.getElementById('upsell-modal');
+  const content = document.getElementById('upsell-modal-content');
+
+  content.innerHTML = `
+    <button onclick="closeUpsellModal()" style="position: absolute; top: 12px; right: 16px; background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer;">×</button>
+    
+    <h2 style="font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 12px; line-height: 1.3;">
+      You Won the Job. Now Protect Your Margin.
+    </h2>
+    
+    <div style="background: rgba(255,82,82,0.05); border: 1px solid rgba(255,82,82,0.3); border-radius: 6px; padding: 14px; margin-bottom: 16px;">
+      <div style="font-size: 12px; color: var(--red); font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">The Cost of Guessing (What happens if you submit an incomplete scope):</div>
+      <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.8;">
+        <li>• <strong>Missing Code:</strong> The AHJ rejects the permit. Your crew stops work. You lose 2 weeks of schedule.</li>
+        <li>• <strong>Wrong Code:</strong> The carrier denies the supplement. You lose $15,000–$40,000 on a single roof.</li>
+        <li>• <strong>Overestimate:</strong> The bid gets rejected. Your competitor wins the job.</li>
+        <li>• <strong>Underestimate:</strong> You cut your own margin. The job becomes a loss.</li>
+      </ul>
+    </div>
+    
+    <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;">
+      <strong>Storm Audit</strong> scans your Xactimate scope against the exact adopted codes for this property's jurisdiction. We find the missing line items, cite the code, and calculate the dollar leakage before you submit to the carrier.
+    </p>
+    
+    <div style="background: #03060c; border: 1px solid var(--border-hairline); border-radius: 6px; padding: 16px; text-align: center; margin-bottom: 16px; cursor: pointer;" onclick="initiateStormAudit('${zip}')">
+      <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 800;">Per-Roof Audit</div>
+      <div style="font-size: 26px; font-weight: 900; color: var(--blue); margin-top: 4px;">$3,500</div>
+      <div style="font-size: 12px; color: var(--text-detail); margin-top: 4px;">Includes line-by-line compliance and dollar-value leakage</div>
+    </div>
+    
+    <p style="font-size: 11px; color: var(--amber); text-align: center; margin-bottom: 16px;">
+      ⏳ This offer is tied to ZIP ${zip} and will not be shown again after you close this window.
+    </p>
+    
+    <div style="display: flex; gap: 10px;">
+      <button class="btn btn-blue" style="flex: 1; background: var(--blue); color: #fff;" onclick="initiateStormAudit('${zip}')">Audit My Scope Before I Submit</button>
+      <button class="btn-sec" style="flex: 1;" onclick="closeUpsellModal()">No Thanks, I'll Submit As-Is</button>
+    </div>
+  `;
+
+  modal.style.display = 'flex';
+}
+  
+function initiateStormAudit(zip) {
+  closeUpsellModal();
+  
+  S.zip = zip;
+  S.intent = 'STORM_AUDIT'; // New intent
+  S.previewData = {
+    unlock: {
+      price_usd: 3500,
+      label: 'Storm Audit (Per Roof)'
+    }
+  };
+  
+  // Show the payment stage
+  showPurchaseStage();
+}
+  
 </script>
 </body>
 </html>
