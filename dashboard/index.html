@@ -590,7 +590,7 @@ function renderPreview(data) {
     titleColor = 'var(--red)';
   }
 
-  const unlockBtn = `
+    const unlockBtn = `
     <div style="${boxStyle} border-radius: 6px; padding: 20px; margin-top: 16px; text-align: center;">
       <h4 style="color: ${titleColor}; font-size: 18px; font-weight: 900; margin-bottom: 8px;">${severityTitle}</h4>
       <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6;">${severityMsg}</p>
@@ -598,7 +598,8 @@ function renderPreview(data) {
         <strong>Want to know if this event translates to profit?</strong><br>
         The full 14-factor report calculates roof age, material vulnerability, permit speeds, and competitor saturation for this specific ZIP code.
       </p>
-      <button class="btn" onclick="checkPreflight()">🔓 ${esc(unlockLabel)} — ${esc(unlockPrice)}</button>
+      <button class="btn" onclick="checkPreflight()">🔓 Yes, Unlock Full 14-Factor Report — ${esc(unlockPrice)}</button>
+      <button class="btn-sec" style="margin-top: 8px;" onclick="backToTriage()">No, I will take the risk by deploying on Gut Feel and Weather data.</button>
     </div>`;
 
   body.innerHTML = `
@@ -847,9 +848,13 @@ function renderPurchaseForm() {
     </div>
     ${bankHtml}
     <div id="purchase-error"></div>
-    <button class="btn" style="margin-top:12px;" onclick="submitPurchase()">✅ I've Made Payment — Submit</button>
-    <button class="btn-sec" onclick="backToPreview()">← Back</button>`;
-}
+    <button class="btn" style="margin-top:12px;" onclick="submitPurchase()">✅ Secure the Report — Submit Payment</button>
+    <button class="btn-sec" onclick="backToPreview()">← Back</button>
+    <p style="text-align: center; margin-top: 16px;">
+      <a href="#" onclick="backToTriage(); return false;" style="font-size: 11px; color: var(--text-detail); text-decoration: underline;">
+        No, I'd rather take my chances and deploy without this intelligence.
+      </a>
+    </p>
 
 function selectMethod(m) {
   S.payMethod = m;
@@ -1742,7 +1747,7 @@ function showWeeklyUpsellModal(zip) {
     </div>
     
     <div class="modal-actions">
-      <button class="btn btn-sec" onclick="closeUpsellModal()">No Thanks</button>
+      <button class="btn btn-sec" onclick="closeUpsellModal()">No, I'll risk competitor saturation and permit delays.</button>
       <button class="btn btn-blue" onclick="initiateWeeklyUpsell('${zip}', 'weekly_30_upfront', 37500)">Lock In Tracking</button>
     </div>
   `;
@@ -1804,7 +1809,7 @@ function showStormAuditModal(zip) {
     </div>
     
     <div class="modal-actions">
-      <button class="btn btn-sec" onclick="closeUpsellModal()">I'll Submit As-Is</button>
+      <button class="btn btn-sec" onclick="closeUpsellModal()">No, I'll risk adjuster denial and lost margin.</button>
       <button class="btn" style="background: var(--red); color: #fff;" onclick="initiateStormAudit('${zip}')">Audit My Scope</button>
     </div>
   `;
