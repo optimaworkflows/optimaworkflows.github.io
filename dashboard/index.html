@@ -782,6 +782,7 @@ function renderPurchaseForm() {
   
   let price = '$7,000';
   let label = 'Unlock Full 14-Factor CAT Intelligence';
+  let disclaimerText = "Optima Workflows provides data-driven intelligence based on current and historical weather and market conditions. The final deployment decision — where, when, and how much capital to commit — always rests with your roofing company. We assist with analysis; we do not make deployment decisions on your behalf.";
   
   if (S.mode === 'COMPARE') {
     price = '$14,000';
@@ -789,9 +790,11 @@ function renderPurchaseForm() {
   } else if (S.intent === 'WEEKLY_TRACKING' && S.previewData && S.previewData.unlock) {
     price = S.previewData.unlock.price_usd ? '$' + Number(S.previewData.unlock.price_usd).toLocaleString() : '$18,750';
     label = S.previewData.unlock.label || 'Weekly Deployment Tracking';
-  } else if (S.intent === 'STORM_AUDIT' && S.previewData && S.previewData.unlock) {
+    disclaimerText = "Weekly Review provides ongoing zone intelligence. It is not a retainer service and does not guarantee claim approval, payment timelines, competitive outcomes, material availability, or specific dollar results. Deployment and claim decisions always rest with your roofing company.";
+  } else if (S.intent === 'STORM_AUDIT') {
     price = '$3,500';
     label = 'Storm Audit (Per Roof)';
+    disclaimerText = "This Storm Audit is a clerical, document-based code-compliance review of the scope of work you submitted. It is not a field inspection, not damage verification, and not carrier negotiation. Findings are prepared as a reference document for your own files. Optima Workflows never contacts the carrier, customer, or permit office on your behalf.";
   } else if (S.previewData && S.previewData.unlock) {
     price = S.previewData.unlock.price_usd ? '$' + Number(S.previewData.unlock.price_usd).toLocaleString() : '$7,000';
     label = S.previewData.unlock.label || 'Unlock Full 14-Factor CAT Intelligence';
@@ -826,6 +829,7 @@ function renderPurchaseForm() {
   body.innerHTML = `
     <h3 class="section-label" style="color:var(--green);">${esc(label)} — ${esc(price)}</h3>
     <p style="font-size:13px;color:var(--text-muted);margin:8px 0 16px;">Enter your business details below. Your payment will be manually verified within 2 business hours.</p>
+    
     <div class="form-row">
       <div class="form-group">
         <label>Business Name</label>
@@ -846,7 +850,20 @@ function renderPurchaseForm() {
         <input id="pay-phone" placeholder="(555) 123-4567" value="${esc(S.triagePhone || (S.client ? S.client.phone : ''))}">
       </div>
     </div>
+    
     ${bankHtml}
+    
+    <!-- TERMS & CONDITIONS CHECKBOX -->
+    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-hairline); border-radius: 8px; padding: 16px; margin-top: 16px; margin-bottom: 16px;">
+      <div style="font-size: 11px; color: var(--text-detail); line-height: 1.6; margin-bottom: 12px;">
+        <strong>Disclaimer:</strong> ${esc(disclaimerText)}
+      </div>
+      <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-family: 'Inter', sans-serif; text-transform: none; font-size: 12px; color: #fff;">
+        <input type="checkbox" id="pay-terms" style="width: 16px; height: 16px; margin-top: 2px; accent-color: var(--green);">
+        <span>I understand and agree to the Terms & Conditions and the Disclaimer stated above.</span>
+      </label>
+    </div>
+
     <div id="purchase-error"></div>
     <button class="btn" style="margin-top:12px;" onclick="submitPurchase()">✅ Secure the Report — Submit Payment</button>
     <button class="btn-sec" onclick="backToPreview()">← Back</button>
@@ -854,8 +871,8 @@ function renderPurchaseForm() {
       <a href="#" onclick="backToTriage(); return false;" style="font-size: 11px; color: var(--text-detail); text-decoration: underline;">
         No, I'd rather take my chances and deploy without this intelligence.
       </a>
-    </p>
-
+    </p>`;
+}
 function selectMethod(m) {
   S.payMethod = m;
   document.getElementById('btn-ach').classList.toggle('active', m === 'ACH');
@@ -870,9 +887,15 @@ async function submitPurchase() {
   const contact = document.getElementById('pay-contact').value.trim();
   const email = document.getElementById('pay-email').value.trim();
   const phone = document.getElementById('pay-phone').value.trim();
+  const termsAccepted = document.getElementById('pay-terms').checked;
   
   if (!business || !email) {
     showErr('purchase-error', 'Business name and email are required.');
+    return;
+  }
+
+  if (!termsAccepted) {
+    showErr('purchase-error', 'You must agree to the Terms & Conditions and Disclaimer before submitting.');
     return;
   }
 
@@ -934,6 +957,7 @@ async function submitPurchase() {
       method: S.payMethod, 
       reference: '',
       ip_address: ip,
+      terms_accepted: termsAccepted,
       admin_bypass: sessionStorage.getItem('optima_admin_ip_bypass') === 'true'
     });
     
@@ -946,7 +970,7 @@ async function submitPurchase() {
     showErr('purchase-error', err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = '✅ I\'ve Made Payment — Submit';
+    btn.textContent = '✅ Secure the Report — Submit Payment';
   }
 }
   
