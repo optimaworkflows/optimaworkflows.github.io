@@ -1040,25 +1040,79 @@ async function checkPaymentStatusNow() {
     }
 
     const accessToken =
-      r.report_access && r.report_access.access_token
-        ? r.report_access.access_token
-        : '';
+  r.report_access && r.report_access.access_token
+    ? r.report_access.access_token
+    : '';
+const nextStep = String(r.next_step || '');
 
-    if (!accessToken) {
-      if (statusContainer) {
-        statusContainer.innerHTML =
-          '<div class="err-box">Payment was verified, but report access could not be issued. Please refresh and check again.</div>';
-      }
-      return;
+// ─── Branch 1: CAT (per_zone or compare_2_zones) ───
+// Requires an access token, then routes to CRM onboarding before the full report.
+if (nextStep === 'CONNECT_CLIENT_SYSTEMS') {
+  if (!accessToken) {
+    if (statusContainer) {
+      statusContainer.innerHTML =
+        '<div class="err-box">Payment was verified, but report access could not be issued. Please refresh and check again.</div>';
     }
+    return;
+  }
+  S.reportToken = accessToken;
+  showHistoricalBaseline(accessToken);
+  return;
+}
 
-    S.reportToken = accessToken;
+// ─── Branch 2: Weekly Deployment Tracking ───
+// Delivery is via the client portal dashboard (email sent at verification time).
+if (nextStep === 'WEEKLY_SERVICE_ACTIVE') {
+  if (statusContainer) statusContainer.innerHTML = '';
+  hideAllStages();
+  document.getElementById('stage-report').style.display = 'block';
+  const clientEmail = esc(S.triageEmail || (S.client ? S.client.email : ''));
+  document.getElementById('report-body').innerHTML = `
+    <div style="text-align:center;padding:20px;">
+      <div style="font-size:48px;">📡</div>
+      <h3 style="font-size:18px;font-weight:900;color:var(--green);margin-top:8px;">Weekly Tracking Activated</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:8px;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.6;">
+        Payment verified. Weekly Deployment Tracking is active for ZIP <strong>${esc(S.zip)}</strong>.
+        Daily intelligence snapshots will be generated and published to your secure client dashboard.
+      </p>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:12px;line-height:1.6;">
+        A secure sign-in link has been sent to <strong>${clientEmail}</strong>.
+        Open it to view daily reports and track competitor movement in this zone.
+      </p>
+      <button class="btn-sec" style="margin-top:16px;width:auto;" onclick="backToTriage()">← New Search</button>
+    </div>`;
+  return;
+}
 
-    if (r.next_step === 'CONNECT_CLIENT_SYSTEMS') {
-      showHistoricalBaseline(accessToken);
-    } else {
-      await loadFullReport();
-    }
+// ─── Branch 3: Storm Audit ───
+// Delivery is via the client portal dashboard (scope upload).
+if (nextStep === 'SUBMIT_SCOPE') {
+  if (statusContainer) statusContainer.innerHTML = '';
+  hideAllStages();
+  document.getElementById('stage-report').style.display = 'block';
+  const clientEmail = esc(S.triageEmail || (S.client ? S.client.email : ''));
+  document.getElementById('report-body').innerHTML = `
+    <div style="text-align:center;padding:20px;">
+      <div style="font-size:48px;">🛡️</div>
+      <h3 style="font-size:18px;font-weight:900;color:var(--green);margin-top:8px;">Storm Audit Credit Active</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:8px;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.6;">
+        Payment verified. One Storm Audit credit is active for ZIP <strong>${esc(S.zip)}</strong>.
+        To submit your scope for code-compliance review, sign in to your client dashboard.
+      </p>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:12px;line-height:1.6;">
+        A secure sign-in link has been sent to <strong>${clientEmail}</strong>.
+        Once signed in, go to <strong>Dashboard → Storm Audit</strong> and paste your Google Drive folder link.
+      </p>
+      <button class="btn-sec" style="margin-top:16px;width:auto;" onclick="backToTriage()">← New Search</button>
+    </div>`;
+  return;
+}
+
+// ─── Fallback: unknown next_step ───
+if (statusContainer) {
+  statusContainer.innerHTML =
+    '<div class="err-box">Payment verified, but the delivery path for this service is not currently supported in this browser view. Check your email for a secure dashboard link.</div>';
+}
   } catch (err) {
     if (statusContainer) {
       statusContainer.innerHTML =
