@@ -1162,11 +1162,12 @@ async function loadFullReport() {
         
       const vc = zoneData.verdict === 'DEPLOY' ? 'bg-green' : zoneData.verdict && zoneData.verdict.indexOf('SELECTIVE') >= 0 ? 'bg-amber' : 'bg-red';
       
-      const isHold = (zoneData.verdict === 'HOLD' || zoneData.verdict === 'NO_EVENT');
+      const verdictStr = String(zoneData.verdict || '').toUpperCase();
+      const isHold = (verdictStr.includes('HOLD') || verdictStr.includes('VALIDATE') || verdictStr === 'NO_EVENT');
       
-      const upsellTitle = isHold ? '📡 Monitor This Zone for the Next Storm' : '📈 Ready to Deploy?';
+            const upsellTitle = isHold ? '📡 Monitor This Zone for Upcoming Viability' : '📈 Ready to Deploy?';
       const upsellDesc = isHold 
-        ? 'Our data currently recommends holding crews. But weather changes fast. Competitors might deploy anyway, or a new storm might hit next week. Lock in Daily/Weekly tracking for this ZIP so you get an alert the moment the deployment score shifts to GO.'
+        ? 'Our intelligence indicates this zone is not yet ready for immediate mobilization. However, weather patterns and permit backlogs change daily. Lock in Daily/Weekly tracking so you get an alert the moment the deployment score shifts to GO.'
         : 'Storms create opportunity, but they attract competitors. The first 30 days dictate who captures the most profitable claims. We provide daily intelligence on permit speeds, competitor saturation, and adjuster friction.';
       
       const btnText1 = isHold ? 'Monitor (30-Day Upfront)' : 'Deploy (30-Day Upfront)';
@@ -1347,17 +1348,17 @@ function showHistoricalBaseline(reportToken) {
   body.innerHTML = `
     <div style="text-align:center; padding: 20px 0;">
       <div style="font-size: 48px; margin-bottom: 16px;">📊</div>
-      <h2 style="font-size: 24px; font-weight: 900; color: var(--green);">Payment Verified. One Last Step.</h2>
+            <h2 style="font-size: 24px; font-weight: 900; color: var(--green);">Payment Verified. Action Required.</h2>
       <p style="font-size: 15px; color: var(--text-muted); max-width: 600px; margin: 16px auto;">
-        You have unlocked the full 14-Factor CAT Intelligence Report. To finalize the model, we need a baseline of your company's historical performance.
+        Your $7,000 CAT Intelligence report is locked. To generate your <strong>customized 14-factor recommendation</strong>, we must calibrate the final two factors to your specific company history.
       </p>
-      <div class="info-box" style="text-align: left; max-width: 600px; margin: 20px auto;">
-        <strong>Why we need this:</strong><br>
-        We have already verified the storm, market density, and permit speeds for this zone. But to tell you if this specific zone is profitable <em>for your company</em>, we need to cross-reference this storm against your past win rates and cash collection timelines. 
+      <div class="info-box" style="text-align: left; max-width: 600px; margin: 20px auto; border-color: var(--amber);">
+        <strong style="color: var(--amber);">⚠️ Baseline Data Required</strong><br>
+        We have verified the storm, market density, and permit speeds for this zone. However, Factors 13 (Historical Win Rate) and 14 (Cash Conversion) cannot be verified without your operational data. <strong>Your report will not release until this step is complete.</strong>
         <br><br>
-        <em>(Note: Automated direct CRM connection is coming in Phase 2. For now, please provide your best estimates).</em>
+        <em>(Direct CRM OAuth is coming soon. For now, please provide your best baseline estimates to generate the report).</em>
       </div>
-      <button class="btn" style="width: auto; padding: 14px 30px; margin: 0 auto;" onclick="showBaselineForm()">Enter Historical Baseline</button>
+      <button class="btn" style="width: auto; padding: 14px 30px; margin: 0 auto;" onclick="showBaselineForm()">Connect CRM / Enter Baseline</button>
     </div>`;
 }
 
