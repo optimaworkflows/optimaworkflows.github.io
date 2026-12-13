@@ -44,9 +44,9 @@ td{padding:10px 8px;border-bottom:1px solid #111827;font-family:'IBM Plex Mono',
 .bg-amber{background:rgba(255,184,0,.15);color:var(--amber);border:1px solid rgba(255,184,0,.4);}
 .bg-red{background:rgba(255,82,82,.15);color:var(--red);border:1px solid rgba(255,82,82,.4);}
 .bg-blue{background:rgba(64,196,255,.15);color:var(--blue);border:1px solid rgba(64,196,255,.4);}
-.warn-box{background:rgba(255,184,0,.05);border:2px solid rgba(255,184,0,.4);border-radius:9px;padding:18px;margin-bottom:16px;}
-.warn-title{font-size:15px;color:var(--amber);font-weight:900;margin-bottom:10px;}
-.err-box{background:rgba(255,82,82,.05);border:2px solid rgba(255,82,82,.4);border-radius:9px;padding:14px;margin:12px 0;font-size:13px;color:var(--red);}
+.warn-box{background:rgba(255,184,0,.12);border:2px solid rgba(255,184,0,.6);border-radius:9px;padding:18px;margin-bottom:16px;box-shadow: 0 4px 12px rgba(0,0,0,0.2);}
+.warn-title{font-size:15px;color:var(--amber);font-weight:900;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em;}
+.err-box{background:rgba(255,82,82,.12);border:2px solid rgba(255,82,82,.6);border-radius:9px;padding:14px;margin:12px 0;font-size:13px;color:var(--red);box-shadow: 0 4px 12px rgba(0,0,0,0.2);}
 .info-box{background:rgba(64,196,255,.05);border:1px solid rgba(64,196,255,.4);border-radius:9px;padding:14px;margin:12px 0;font-size:13px;color:var(--blue);line-height:1.6;}
 .pay-toggle{display:flex;gap:8px;margin-bottom:14px;}
 .pay-toggle button{flex:1;padding:10px;border-radius:6px;font-weight:700;cursor:pointer;font-size:12px;border:1px solid var(--border-hairline);background:transparent;color:var(--text-muted);}
@@ -677,9 +677,14 @@ function renderComparison(data) {
         </tbody>
       </table>
 
-      <div class="warn-box" style="margin-top:16px; border-color: var(--amber);">
-        <div class="warn-title" style="color: var(--amber);">⚠️ 11 Factors Still Locked per Zone</div>
-        <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">You are only seeing the 3 weather factors. To see the full 14-factor comparison (including Density, Competitor Saturation, and CRM Win Rates), unlock the Full Dual-Zone Report.</p>
+            <div class="warn-box" style="margin-top:16px; border-color: var(--red); background: rgba(255, 82, 82, 0.08);">
+        <div class="warn-title" style="color: var(--red);">🛑 THE COST OF DEPLOYING TO THE WRONG ZONE</div>
+        <p style="font-size:13px;color:#fff;line-height:1.6;margin-bottom:12px;">
+          Mobilizing a commercial crew costs <strong>$15,000–$25,000 per week</strong>. If you deploy based on partial weather data, you risk burning that capital in a zone with heavy competitor saturation and no actual claims volume.
+        </p>
+        <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">
+          You are currently seeing only 3 of 14 critical factors. Unlock the Full Dual-Zone Report to see permit speeds, building density, and contractor saturation before you commit your crews.
+        </p>
       </div>
 
       <button class="btn btn-blue" style="margin-top:16px;" onclick="showComparisonPurchase('${esc(zA.zip || '')}', '${esc(zB.zip || '')}')">
@@ -851,6 +856,13 @@ function renderPurchaseForm() {
       </div>
     </div>
     
+        <div class="warn-box" style="margin-top: 16px; margin-bottom: 16px; border-color: var(--red); background: rgba(255, 82, 82, 0.08);">
+      <div class="warn-title" style="color: var(--red);">⏳ Don't Let Competitors Sign the Best Properties</div>
+      <p style="font-size: 13px; color: #fff; line-height: 1.6;">
+        Storms create a 30-day window of opportunity. Every day you wait for "perfect" weather data, local contractors are pulling permits. Secure this intelligence now to see exactly where the high-value jobs are concentrated.
+      </p>
+    </div>
+
     ${bankHtml}
     
     <!-- TERMS & CONDITIONS CHECKBOX -->
