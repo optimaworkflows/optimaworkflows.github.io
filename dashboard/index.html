@@ -1163,12 +1163,20 @@ async function loadFullReport() {
       const vc = zoneData.verdict === 'DEPLOY' ? 'bg-green' : zoneData.verdict && zoneData.verdict.indexOf('SELECTIVE') >= 0 ? 'bg-amber' : 'bg-red';
       
       const verdictStr = String(zoneData.verdict || '').toUpperCase();
+            const verdictStr = String(zoneData.verdict || '').toUpperCase();
       const isHold = (verdictStr.includes('HOLD') || verdictStr.includes('VALIDATE') || verdictStr === 'NO_EVENT');
+      const isBorderlineHold = isHold && Number(zoneData.score) >= 35 && Number(zoneData.score) < 45;
       
-            const upsellTitle = isHold ? '📡 Monitor This Zone for Upcoming Viability' : '📈 Ready to Deploy?';
-      const upsellDesc = isHold 
-        ? 'Our intelligence indicates this zone is not yet ready for immediate mobilization. However, weather patterns and permit backlogs change daily. Lock in Daily/Weekly tracking so you get an alert the moment the deployment score shifts to GO.'
-        : 'Storms create opportunity, but they attract competitors. The first 30 days dictate who captures the most profitable claims. We provide daily intelligence on permit speeds, competitor saturation, and adjuster friction.';
+      let upsellTitle = '📈 Ready to Deploy?';
+      let upsellDesc = 'Storms create opportunity, but they attract competitors. The first 30 days dictate who captures the most profitable claims. We provide daily intelligence on permit speeds, competitor saturation, and adjuster friction.';
+      
+      if (isBorderlineHold) {
+        upsellTitle = '📡 Borderline Zone: Monitor for Upcoming Viability';
+        upsellDesc = `This zone scored ${zoneData.score}, which is just below our recommended deployment threshold of 45. Weather patterns change rapidly, and this zone could flip to a GO signal in the next few days. Don't miss the upcoming opportunity—lock in Daily/Weekly tracking to get alerted the moment it becomes viable.`;
+      } else if (isHold) {
+        upsellTitle = '📡 Monitor This Zone for the Next Storm';
+        upsellDesc = 'Our data currently recommends holding crews. But weather changes fast. Competitors might deploy anyway, or a new storm might hit next week. Lock in Daily/Weekly tracking for this ZIP so you get an alert the moment the deployment score shifts to GO.';
+      }
       
       const btnText1 = isHold ? 'Monitor (30-Day Upfront)' : 'Deploy (30-Day Upfront)';
       const btnText2 = isHold ? 'Monitor (Phased)' : 'Deploy (Phased)';
@@ -1212,12 +1220,16 @@ async function loadFullReport() {
                 <span class="mono" style="color:var(--text-detail);font-size:12px;">Score: ${esc(String(zoneData.score))} / 100</span>
               </div>
               
-              <!-- VISUAL SCORE SCALE -->
-              <div style="margin-top: 12px; display: flex; height: 8px; border-radius: 4px; overflow: hidden; width: 100%; max-width: 400px;">
-                <div style="flex: 45; background: rgba(255,82,82,0.6);" title="HOLD (0-44)"></div>
-                <div style="flex: 15; background: rgba(255,184,0,0.6);" title="VALIDATE (45-59)"></div>
-                <div style="flex: 15; background: rgba(64,196,255,0.6);" title="SELECTIVE (60-74)"></div>
-                <div style="flex: 25; background: rgba(0,255,163,0.6);" title="DEPLOY (75+)"></div>
+                            <!-- DYNAMIC VISUAL SCORE SCALE -->
+              <div style="margin-top: 16px; position: relative; width: 100%; max-width: 400px;">
+                <div style="display: flex; height: 8px; border-radius: 4px; overflow: hidden;">
+                  <div style="flex: 45; background: rgba(255,82,82,0.6);" title="HOLD (0-44)"></div>
+                  <div style="flex: 15; background: rgba(255,184,0,0.6);" title="VALIDATE (45-59)"></div>
+                  <div style="flex: 15; background: rgba(64,196,255,0.6);" title="SELECTIVE (60-74)"></div>
+                  <div style="flex: 25; background: rgba(0,255,163,0.6);" title="DEPLOY (75+)"></div>
+                </div>
+                <!-- DYNAMIC MARKER -->
+                <div style="position: absolute; top: -4px; bottom: -4px; width: 4px; background: #fff; border-radius: 2px; left: calc(${zoneData.score}% - 2px); box-shadow: 0 0 4px rgba(0,0,0,0.8);"></div>
               </div>
               <div style="display: flex; justify-content: space-between; width: 100%; max-width: 400px; font-size: 9px; font-family: 'IBM Plex Mono'; color: var(--text-detail); margin-top: 4px;">
                 <span>HOLD</span>
@@ -1238,15 +1250,97 @@ async function loadFullReport() {
         </div>`;
     };
 
-    if (r.data.mode === 'FULL_COMPARISON' && r.data.zone_b) {
+        if (r.data.mode === 'FULL_COMPARISON' && r.data.zone_b) {
+      const zA = r.data;
+      const zB = r.data.zone_b;
+      const factorsA = zA.factors || [];
+      const factorsB = zB.factors || [];
+      const mapB = {};
+      factorsB.forEach(f => { mapB[f.id] = f; });
+
+      const getVerdictBadge = (verdict) => {
+        if (!verdict) return 'bg-red';
+        const v = String(verdict).toUpperCase();
+        if (v === 'DEPLOY') return 'bg-green';
+        if (v.includes('SELECTIVE') || v.includes('VALIDATE') || v.includes('HOLD')) return 'bg-amber';
+        return 'bg-red';
+      };
+
+      const vcA = getVerdictBadge(zA.verdict);
+      const vcB = getVerdictBadge(zB.verdict);
+
+      const rows = factorsA.map(fA => {
+        const fB = mapB[fA.id] || {};
+        const valA = fA.value !== null && fA.value !== undefined ? `${fA.value} ${fA.unit || ''}` : '—';
+        const valB = fB.value !== null && fB.value !== undefined ? `${fB.value} ${fB.unit || ''}` : '—';
+
+        const scoreA = fA.score !== null ? fA.score : '—';
+        const scoreB = fB.score !== null ? fB.score : '—';
+
+        const statusBadgeA = `<span class="badge ${fA.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${fA.data_status}</span>`;
+        const statusBadgeB = `<span class="badge ${fB.data_status === 'VERIFIED' ? 'bg-green' : 'bg-amber'}">${fB.data_status}</span>`;
+
+        return `
+          <tr>
+            <td><strong>${esc(fA.label)}</strong><br><span style="font-size:11px;color:var(--text-detail);">${esc(fA.summary || '')}</span></td>
+            <td>${esc(valA)} ${statusBadgeA}<br><span style="color:var(--text-detail);font-size:11px;">Score: ${scoreA}</span></td>
+            <td>${esc(valB)} ${statusBadgeB}<br><span style="color:var(--text-detail);font-size:11px;">Score: ${scoreB}</span></td>
+          </tr>`;
+      }).join('');
+
+      // Determine the best upsell target based on which scored higher
+      const monitorZip = Number(zA.score) >= Number(zB.score) ? zA.zip : zB.zip;
+      const monitorCity = Number(zA.score) >= Number(zB.score) ? zA.city : zB.city;
+
       body.innerHTML = `
         <div style="text-align:center; margin-bottom: 20px;">
           <h2 style="font-size: 24px; font-weight: 900; color: var(--green);">Zone Comparison Analysis</h2>
           <p style="font-size: 13px; color: var(--text-muted);">Comparing your primary target against the secondary zone.</p>
         </div>
-        ${renderZone(r.data, 'Primary Zone')}
-        ${renderZone(r.data.zone_b, 'Comparison Zone')}
-        <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">${esc(r.data.disclaimer || '')}</p>`;
+
+        <div style="display: flex; justify-content: space-around; align-items: center; margin-bottom: 20px; padding: 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-hairline); border-radius: 8px;">
+          <div style="text-align: center;">
+            <div class="section-label" style="margin-bottom: 4px;">Primary Zone</div>
+            <div style="font-weight: 900; font-size: 18px; margin-bottom: 8px;">${esc(zA.city)}, ${esc(zA.state)} ${esc(zA.zip)}</div>
+            <div><span class="badge ${vcA}" style="font-size: 14px; padding: 6px 12px;">${esc(zA.verdict)} (${zA.score})</span></div>
+          </div>
+          <div style="font-size: 24px; font-weight: 900; color: var(--text-detail);">VS</div>
+          <div style="text-align: center;">
+            <div class="section-label" style="margin-bottom: 4px;">Comparison Zone</div>
+            <div style="font-weight: 900; font-size: 18px; margin-bottom: 8px;">${esc(zB.city)}, ${esc(zB.state)} ${esc(zB.zip)}</div>
+            <div><span class="badge ${vcB}" style="font-size: 14px; padding: 6px 12px;">${esc(zB.verdict)} (${zB.score})</span></div>
+          </div>
+        </div>
+
+        <table style="width: 100%; text-align: left; border-collapse: collapse; margin-bottom: 20px;">
+          <thead>
+            <tr>
+              <th>Factor</th>
+              <th>${esc(zA.city)} (${esc(zA.zip)})</th>
+              <th>${esc(zB.city)} (${esc(zB.zip)})</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+
+        <div class="info-box" style="margin-top:16px;">
+          <strong>Zone A Guidance (${esc(zA.city)}):</strong><br>${zA.guidance ? esc(zA.guidance) : 'Guidance pending.'}
+        </div>
+        <div class="info-box" style="margin-top:8px;">
+          <strong>Zone B Guidance (${esc(zB.city)}):</strong><br>${zB.guidance ? esc(zB.guidance) : 'Guidance pending.'}
+        </div>
+
+        <div style="margin-top: 24px; padding: 24px; border: 1px solid var(--blue); background: rgba(64,196,255,0.05); border-radius: 8px; text-align: center;">
+          <h3 style="font-size: 20px; font-weight: 900; color: var(--blue); margin-bottom: 8px;">📡 Monitor for Upcoming Viability</h3>
+          <p style="font-size: 14px; color: var(--text-muted); max-width: 650px; margin: 0 auto 16px auto; line-height: 1.6;">
+            Both zones currently fall into the HOLD / VALIDATE range, but conditions change rapidly. ${monitorCity} scored highest in this comparison. Lock in Daily/Weekly tracking to get alerted the moment it becomes a GO signal, so you don't miss the next storm cycle.
+          </p>
+          <button class="btn btn-blue" style="width: auto; padding: 12px 24px;" onclick="initiateWeeklyUpsell('${monitorZip}', 'weekly_15_phase1', 22500)">
+            Monitor ${monitorCity} (15-Day Phased)
+          </button>
+        </div>
+
+        <p style="font-size:11px;color:var(--text-detail);margin-top:16px;">${esc(zA.disclaimer || '')}</p>`;
     } else {
       body.innerHTML = `
         ${renderZone(r.data, 'Full Report')}
