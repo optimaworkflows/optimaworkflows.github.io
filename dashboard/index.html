@@ -1175,7 +1175,6 @@ async function loadFullReport() {
       const vc = zoneData.verdict === 'DEPLOY' ? 'bg-green' : zoneData.verdict && zoneData.verdict.indexOf('SELECTIVE') >= 0 ? 'bg-amber' : 'bg-red';
       
       const verdictStr = String(zoneData.verdict || '').toUpperCase();
-            const verdictStr = String(zoneData.verdict || '').toUpperCase();
       const isHold = (verdictStr.includes('HOLD') || verdictStr.includes('VALIDATE') || verdictStr === 'NO_EVENT');
       const isBorderlineHold = isHold && Number(zoneData.score) >= 35 && Number(zoneData.score) < 45;
       
